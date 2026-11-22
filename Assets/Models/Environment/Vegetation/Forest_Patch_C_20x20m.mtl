@@ -1,0 +1,36 @@
+newmtl Bark
+Kd 0.220 0.110 0.050
+Ka 0.1 0.1 0.1
+
+newmtl BarkLight
+Kd 0.320 0.180 0.080
+Ka 0.1 0.1 0.1
+
+newmtl LeafDark
+Kd 0.040 0.160 0.050
+Ka 0.1 0.1 0.1
+
+newmtl LeafMid
+Kd 0.090 0.280 0.070
+Ka 0.1 0.1 0.1
+
+newmtl LeafLight
+Kd 0.200 0.380 0.100
+Ka 0.1 0.1 0.1
+
+newmtl Bush
+Kd 0.060 0.230 0.060
+Ka 0.1 0.1 0.1
+
+newmtl Rock
+Kd 0.380 0.400 0.380
+Ka 0.1 0.1 0.1
+
+newmtl RockLight
+Kd 0.520 0.530 0.500
+Ka 0.1 0.1 0.1
+
+newmtl Log
+Kd 0.250 0.160 0.080
+Ka 0.1 0.1 0.1
+
