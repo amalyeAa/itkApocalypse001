@@ -1,0 +1,42 @@
+# ITK Apocalypse - original classroom furniture materials
+newmtl wood
+Ka 0.1200 0.0750 0.0400
+Kd 0.4800 0.3000 0.1600
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2
+
+newmtl wood_edge
+Ka 0.0700 0.0400 0.0200
+Kd 0.2800 0.1600 0.0800
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2
+
+newmtl metal
+Ka 0.0300 0.0350 0.0400
+Kd 0.1200 0.1400 0.1600
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2
+
+newmtl seat_blue
+Ka 0.0200 0.0550 0.0950
+Kd 0.0800 0.2200 0.3800
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2
+
+newmtl plastic_dark
+Ka 0.0088 0.0112 0.0138
+Kd 0.0350 0.0450 0.0550
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2
+
+newmtl rubber
+Ka 0.0063 0.0063 0.0063
+Kd 0.0250 0.0250 0.0250
+Ks 0.12 0.12 0.12
+Ns 18
+illum 2

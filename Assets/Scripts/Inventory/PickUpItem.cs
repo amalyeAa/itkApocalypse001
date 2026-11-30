@@ -8,7 +8,8 @@ public class PickupItem : MonoBehaviour
         Food,
         Bandage,
         Weapon,
-        Ammo
+        Ammo,
+        Wood
     }
 
     [Header("Item Information")]
