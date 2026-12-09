@@ -47,6 +47,7 @@ public class EvacuationEndingManager : MonoBehaviour
     [Header("Explosion VFX & Audio")]
     public Material glowParticleMaterial;
     public Material simpleParticleMaterial;
+    public Material volumetricBlastMaterial;
     public AudioClip explosionSfxClip;
     [Range(0f, 1f)] public float explosionSfxVolume = 0.92f;
 
@@ -226,6 +227,55 @@ public class EvacuationEndingManager : MonoBehaviour
 
         StartCoroutine(RunEvacuationCinematicRoutine());
     }
+
+#if UNITY_EDITOR
+    public enum EditorPreviewMode
+    {
+        FullEnding,
+        EvacuationOnly,
+        ExplosionsOnly
+    }
+
+    private EditorPreviewMode activeEditorPreviewMode = EditorPreviewMode.FullEnding;
+    private bool isRunningEditorPreview = false;
+
+    /// <summary>
+    /// Khusus Unity Editor: memutar sequence ending/evakuasi/ledakan secara langsung untuk preview testing
+    /// tanpa mengubah logika Victory, Game Over, maupun Day Counter gameplay normal.
+    /// </summary>
+    public void TriggerEditorPreview(EditorPreviewMode mode)
+    {
+        if (isEndingActive)
+        {
+            Debug.LogWarning("[EvacuationEndingManager] Ending/Preview sudah sedang berjalan. Pemanggilan ganda diabaikan.");
+            return;
+        }
+
+        activeEditorPreviewMode = mode;
+        isRunningEditorPreview = true;
+        isEndingActive = true;
+        totalDaysSurvived = 5;
+        buildingsCleared = 3;
+        totalZombiesEliminated = 25;
+        currentSlideIndex = 0;
+
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (endingPanel != null)
+            endingPanel.SetActive(false);
+
+        ResetRuntimeCollections();
+        IsolateGameplaySystems();
+        CreateCinematicOverlayUI();
+        PrepareEvacuationVehicle();
+        BuildSplineLUT();
+
+        Debug.Log($"[EvacuationEndingManager] Memulai Editor Preview mode: {mode}");
+        StartCoroutine(RunEvacuationCinematicRoutine());
+    }
+#endif
 
     [ContextMenu("Test Evacuation Cinematic Now")]
     private void TestEvacuationCinematicContext()
@@ -883,9 +933,26 @@ public class EvacuationEndingManager : MonoBehaviour
         float tAct4 = Mathf.Max(2.0f, act4Duration);
 
         float totalDuration = tTrans + tAct1 + tAct2 + tAct3 + tAct4;
+        float endElapsed = totalDuration;
         float elapsed = 0f;
 
-        while (elapsed < totalDuration)
+#if UNITY_EDITOR
+        if (isRunningEditorPreview && activeEditorPreviewMode == EditorPreviewMode.EvacuationOnly)
+        {
+            endElapsed = tTrans + tAct1 + tAct2;
+        }
+        else if (isRunningEditorPreview && activeEditorPreviewMode == EditorPreviewMode.ExplosionsOnly)
+        {
+            elapsed = tTrans + tAct1 + tAct2;
+            previousU = EvaluateVehicleScheduleU(elapsed, tTrans, tAct1, tAct2, tAct3, tAct4);
+            UpdateVehicleTransform(previousU, 0f, 0f, 0f);
+            SetLetterboxProgress(1f);
+            if (fadeCurtainGroup != null)
+                fadeCurtainGroup.alpha = 0f;
+        }
+#endif
+
+        while (elapsed < endElapsed)
         {
             float dt = Time.deltaTime;
             elapsed += dt;
@@ -1034,6 +1101,17 @@ public class EvacuationEndingManager : MonoBehaviour
                 }
             }
 
+#if UNITY_EDITOR
+            if (isRunningEditorPreview && activeEditorPreviewMode == EditorPreviewMode.EvacuationOnly && fadeCurtainGroup != null)
+            {
+                float previewFadeStart = Mathf.Max(0f, endElapsed - 0.8f);
+                if (elapsed >= previewFadeStart)
+                {
+                    fadeCurtainGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((elapsed - previewFadeStart) / 0.8f));
+                }
+            }
+#endif
+
             // Tick seluruh sistem visual kehancuran
             UpdatePendingRuinActions(dt);
             UpdateVolumetricBlasts(dt);
@@ -1061,6 +1139,17 @@ public class EvacuationEndingManager : MonoBehaviour
 
         if (fadeCurtainGroup != null)
             fadeCurtainGroup.alpha = 1f;
+
+#if UNITY_EDITOR
+        if (isRunningEditorPreview &&
+            (activeEditorPreviewMode == EditorPreviewMode.EvacuationOnly ||
+             activeEditorPreviewMode == EditorPreviewMode.ExplosionsOnly))
+        {
+            Debug.Log($"[EvacuationEndingManager] Editor Preview ({activeEditorPreviewMode}) selesai. Menghentikan Play Mode...");
+            UnityEditor.EditorApplication.isPlaying = false;
+            yield break;
+        }
+#endif
 
         FinishCinematicTransition();
     }
@@ -1214,7 +1303,7 @@ public class EvacuationEndingManager : MonoBehaviour
         lightObj.transform.position = blastPoints[0] + Vector3.up * 4f;
         Light flash = lightObj.AddComponent<Light>();
         flash.type = LightType.Point;
-        flash.color = new Color(1f, 0.58f, 0.14f, 1f);
+        flash.color = new Color(1f, 0.16f, 0.06f, 1f);
         flash.range = 175f;
         flash.intensity = 950f;
 
@@ -1489,7 +1578,7 @@ public class EvacuationEndingManager : MonoBehaviour
 
     private void SpawnVolumetricBlastSpheres(Transform parent, Vector3[] blastPoints, float scale)
     {
-        // Inti putih-kuning menyilaukan
+        // Inti merah terang menyala
         CreateVolumetricSphere(
             parent,
             blastPoints[0],
@@ -1497,11 +1586,11 @@ public class EvacuationEndingManager : MonoBehaviour
             endScale: 30f * scale,
             verticalRatio: 0.9f,
             riseSpeed: 6f,
-            color: new Color(1f, 0.94f, 0.65f, 0.95f),
+            color: new Color(1f, 0.28f, 0.14f, 0.95f),
             duration: 0.85f
         );
 
-        // Bola api oranye-merah di pusat dan sayap gedung
+        // Bola ledakan merah membara di pusat dan sayap gedung
         for (int i = 0; i < blastPoints.Length; i++)
         {
             float s = (i == 0 ? 1.0f : 0.78f) * scale;
@@ -1512,12 +1601,12 @@ public class EvacuationEndingManager : MonoBehaviour
                 endScale: Random.Range(36f, 44f) * s,
                 verticalRatio: 1.05f,
                 riseSpeed: Random.Range(8f, 13f),
-                color: i == 0 ? new Color(1f, 0.45f, 0.06f, 0.90f) : new Color(0.95f, 0.30f, 0.04f, 0.85f),
+                color: i == 0 ? new Color(1f, 0.12f, 0.05f, 0.92f) : new Color(0.88f, 0.06f, 0.03f, 0.88f),
                 duration: Random.Range(1.15f, 1.55f)
             );
         }
 
-        // Cincin shockwave horizontal meluas cepat
+        // Cincin shockwave merah horizontal meluas cepat
         CreateVolumetricSphere(
             parent,
             blastPoints[0],
@@ -1525,7 +1614,7 @@ public class EvacuationEndingManager : MonoBehaviour
             endScale: 65f * scale,
             verticalRatio: 0.08f,
             riseSpeed: 1f,
-            color: new Color(1f, 0.68f, 0.25f, 0.68f),
+            color: new Color(1f, 0.18f, 0.08f, 0.72f),
             duration: 0.72f
         );
     }
@@ -1540,11 +1629,22 @@ public class EvacuationEndingManager : MonoBehaviour
         Color color,
         float duration)
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Color");
-        if (shader == null) return;
+        Material mat = null;
+        if (volumetricBlastMaterial != null)
+        {
+            mat = new Material(volumetricBlastMaterial);
+        }
+        else
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null && glowParticleMaterial != null) shader = glowParticleMaterial.shader;
+            if (shader == null && concreteRubbleMaterial != null) shader = concreteRubbleMaterial.shader;
+            if (shader == null) return;
+            mat = new Material(shader);
+        }
 
-        Material mat = new Material(shader);
         mat.SetFloat("_Surface", 1f);
         mat.SetFloat("_Blend", 2f);
         mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -1628,10 +1728,10 @@ public class EvacuationEndingManager : MonoBehaviour
         g.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(1f, 0.96f, 0.82f), 0f),
-                new GradientColorKey(new Color(1f, 0.48f, 0.06f), 0.35f),
-                new GradientColorKey(new Color(0.82f, 0.14f, 0.03f), 0.72f),
-                new GradientColorKey(new Color(0.20f, 0.12f, 0.10f), 1f)
+                new GradientColorKey(new Color(1f, 0.34f, 0.16f), 0f),
+                new GradientColorKey(new Color(0.95f, 0.10f, 0.04f), 0.35f),
+                new GradientColorKey(new Color(0.60f, 0.03f, 0.02f), 0.72f),
+                new GradientColorKey(new Color(0.18f, 0.04f, 0.04f), 1f)
             },
             new GradientAlphaKey[]
             {
@@ -1685,9 +1785,9 @@ public class EvacuationEndingManager : MonoBehaviour
         g.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(1f, 0.85f, 0.45f), 0f),
-                new GradientColorKey(new Color(1f, 0.42f, 0.08f), 0.5f),
-                new GradientColorKey(new Color(0.55f, 0.20f, 0.08f), 1f)
+                new GradientColorKey(new Color(1f, 0.28f, 0.12f), 0f),
+                new GradientColorKey(new Color(0.88f, 0.07f, 0.03f), 0.5f),
+                new GradientColorKey(new Color(0.42f, 0.03f, 0.02f), 1f)
             },
             new GradientAlphaKey[]
             {
@@ -1741,9 +1841,9 @@ public class EvacuationEndingManager : MonoBehaviour
         g.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(1f, 0.90f, 0.45f), 0f),
-                new GradientColorKey(new Color(1f, 0.36f, 0.05f), 0.5f),
-                new GradientColorKey(new Color(0.28f, 0.09f, 0.04f), 1f)
+                new GradientColorKey(new Color(1f, 0.36f, 0.14f), 0f),
+                new GradientColorKey(new Color(0.95f, 0.09f, 0.03f), 0.5f),
+                new GradientColorKey(new Color(0.30f, 0.03f, 0.02f), 1f)
             },
             new GradientAlphaKey[]
             {
@@ -1805,9 +1905,9 @@ public class EvacuationEndingManager : MonoBehaviour
         g.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(0.22f, 0.14f, 0.10f), 0f),
-                new GradientColorKey(new Color(0.12f, 0.11f, 0.11f), 0.35f),
-                new GradientColorKey(new Color(0.09f, 0.09f, 0.10f), 1f)
+                new GradientColorKey(new Color(0.26f, 0.07f, 0.06f), 0f),
+                new GradientColorKey(new Color(0.12f, 0.10f, 0.10f), 0.35f),
+                new GradientColorKey(new Color(0.08f, 0.08f, 0.09f), 1f)
             },
             new GradientAlphaKey[]
             {
@@ -1860,9 +1960,9 @@ public class EvacuationEndingManager : MonoBehaviour
         g.SetKeys(
             new GradientColorKey[]
             {
-                new GradientColorKey(new Color(1f, 0.74f, 0.20f), 0f),
-                new GradientColorKey(new Color(0.95f, 0.26f, 0.04f), 0.55f),
-                new GradientColorKey(new Color(0.24f, 0.10f, 0.05f), 1f)
+                new GradientColorKey(new Color(1f, 0.26f, 0.10f), 0f),
+                new GradientColorKey(new Color(0.88f, 0.08f, 0.03f), 0.55f),
+                new GradientColorKey(new Color(0.24f, 0.04f, 0.03f), 1f)
             },
             new GradientAlphaKey[]
             {
@@ -2066,6 +2166,15 @@ public class EvacuationEndingManager : MonoBehaviour
         Shader fallbackUrpLit = Shader.Find("Universal Render Pipeline/Lit");
         Shader fallbackUrpUnlit = Shader.Find("Universal Render Pipeline/Unlit");
 
+        if (fallbackUrpParticles == null)
+            fallbackUrpParticles = fallbackUrpUnlit != null ? fallbackUrpUnlit : fallbackUrpLit;
+        if (fallbackUrpUnlit == null)
+            fallbackUrpUnlit = volumetricBlastMaterial != null
+                ? volumetricBlastMaterial.shader
+                : (fallbackUrpParticles != null ? fallbackUrpParticles : fallbackUrpLit);
+        if (fallbackUrpLit == null && concreteRubbleMaterial != null)
+            fallbackUrpLit = concreteRubbleMaterial.shader;
+
         if (fireballMat == null)
         {
             fireballMat = glowParticleMaterial != null
@@ -2085,9 +2194,9 @@ public class EvacuationEndingManager : MonoBehaviour
                 fireballMat.SetFloat("_ZWrite", 0f);
                 fireballMat.SetOverrideTag("RenderType", "Transparent");
                 fireballMat.renderQueue = 3000;
-                fireballMat.SetColor("_BaseColor", Color.white);
-                fireballMat.SetColor("_Color", Color.white);
-                fireballMat.SetColor("_EmissionColor", new Color(4.5f, 2.2f, 0.5f, 1f));
+                fireballMat.SetColor("_BaseColor", new Color(1f, 0.22f, 0.10f, 1f));
+                fireballMat.SetColor("_Color", new Color(1f, 0.22f, 0.10f, 1f));
+                fireballMat.SetColor("_EmissionColor", new Color(5.5f, 0.55f, 0.14f, 1f));
                 fireballMat.SetTexture("_BaseMap", softRadialTexture);
                 fireballMat.SetTexture("_MainTex", softRadialTexture);
             }
@@ -2096,15 +2205,17 @@ public class EvacuationEndingManager : MonoBehaviour
         if (sparksMat == null && fireballMat != null)
         {
             sparksMat = new Material(fireballMat);
-            sparksMat.SetColor("_EmissionColor", new Color(8f, 4f, 0.8f, 1f));
+            sparksMat.SetColor("_BaseColor", new Color(1f, 0.26f, 0.10f, 1f));
+            sparksMat.SetColor("_Color", new Color(1f, 0.26f, 0.10f, 1f));
+            sparksMat.SetColor("_EmissionColor", new Color(7.5f, 0.85f, 0.18f, 1f));
         }
 
         if (smokeMat == null)
         {
-            if (glowParticleMaterial != null)
-                smokeMat = new Material(glowParticleMaterial);
-            else if (simpleParticleMaterial != null)
+            if (simpleParticleMaterial != null)
                 smokeMat = new Material(simpleParticleMaterial);
+            else if (glowParticleMaterial != null)
+                smokeMat = new Material(glowParticleMaterial);
             else if (fallbackUrpParticles != null)
                 smokeMat = new Material(fallbackUrpParticles);
 
@@ -2146,12 +2257,21 @@ public class EvacuationEndingManager : MonoBehaviour
             }
         }
 
-        if (emberMat == null && fallbackUrpUnlit != null)
+        if (emberMat == null)
         {
-            emberMat = new Material(fallbackUrpUnlit);
-            Color emberColor = new Color(1.8f, 0.35f, 0.04f, 1f);
-            emberMat.SetColor("_BaseColor", emberColor);
-            emberMat.SetColor("_Color", emberColor);
+            if (volumetricBlastMaterial != null)
+                emberMat = new Material(volumetricBlastMaterial);
+            else if (fallbackUrpUnlit != null)
+                emberMat = new Material(fallbackUrpUnlit);
+            else if (fallbackUrpLit != null)
+                emberMat = new Material(fallbackUrpLit);
+
+            if (emberMat != null)
+            {
+                Color emberColor = new Color(2.4f, 0.16f, 0.05f, 1f);
+                emberMat.SetColor("_BaseColor", emberColor);
+                emberMat.SetColor("_Color", emberColor);
+            }
         }
     }
 

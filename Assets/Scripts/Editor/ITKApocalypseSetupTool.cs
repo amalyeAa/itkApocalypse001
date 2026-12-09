@@ -16,7 +16,10 @@ public static class ITKApocalypseSetupTool
 
     static ITKApocalypseSetupTool()
     {
-        SetPlayModeStartSceneToMainMenu();
+        if (string.IsNullOrEmpty(SessionState.GetString("ITK_EndingPreview_PendingMode", string.Empty)))
+        {
+            SetPlayModeStartSceneToMainMenu();
+        }
     }
 
     [MenuItem("Tools/ITK Apocalypse/Always Play From Main Menu")]

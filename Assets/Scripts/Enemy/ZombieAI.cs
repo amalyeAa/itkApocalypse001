@@ -28,6 +28,8 @@ public class ZombieAI : MonoBehaviour
     public bool requireLineOfSightToDetect = true;
     [Tooltip("Waktu tenggang (detik) saat garis pandang terputus di tengah pengejaran sebelum masuk mode Search.")]
     public float lineOfSightGraceDuration = 1.2f;
+    [Tooltip("Jika aktif, zombie langsung kehilangan target dan kembali patroli saat player masuk ke ruangan/kelas yang tidak dapat dijangkau NavMesh.")]
+    public bool loseTargetWhenPlayerEntersRoom = true;
     public LayerMask detectionObstructionMask = ~0;
 
     [Header("Movement")]
@@ -112,6 +114,10 @@ public class ZombieAI : MonoBehaviour
     private float nextLosCheckTime = 0f;
     private bool cachedHasLineOfSight = false;
 
+    private NavMeshPath chaseCheckPath;
+    private bool cachedPlayerReachable = true;
+    private float nextReachableCheckTime = 0f;
+
     public bool IsChasingPlayer =>
         !isDead &&
         (currentState == ZombieState.Chase || currentState == ZombieState.Attack) &&
@@ -153,6 +159,7 @@ public class ZombieAI : MonoBehaviour
         }
 
         patrolPath = new NavMeshPath();
+        chaseCheckPath = new NavMeshPath();
         patrolSpeedMultiplier = Random.Range(0.82f, 1.18f);
         effectivePatrolRadius = Mathf.Clamp(
             patrolRadius * Random.Range(0.75f, 1.05f),
@@ -245,29 +252,56 @@ public class ZombieAI : MonoBehaviour
         bool withinHorizontalRange = horizontalDistance <= activeRange;
 
         bool hasValidDetection = false;
+        bool playerUnreachableInRoom = false;
+
         if (onSameFloor && withinHorizontalRange)
         {
-            bool hasLineOfSight = true;
-            if (requireLineOfSightToDetect)
+            if (loseTargetWhenPlayerEntersRoom)
             {
-                if (Time.time >= nextLosCheckTime || currentState == ZombieState.Attack)
+                bool activePathBlocked =
+                    isActivelyEngaged &&
+                    !agent.pathPending &&
+                    agent.hasPath &&
+                    agent.pathStatus != NavMeshPathStatus.PathComplete;
+
+                if (Time.time >= nextReachableCheckTime || activePathBlocked)
                 {
-                    cachedHasLineOfSight = HasLineOfSightToPlayer();
-                    nextLosCheckTime = Time.time + 0.08f;
+                    cachedPlayerReachable = IsPlayerReachableOnNavMesh(allowedVerticalDelta);
+                    nextReachableCheckTime = Time.time + 0.12f;
                 }
 
-                hasLineOfSight = cachedHasLineOfSight;
+                if (!cachedPlayerReachable)
+                {
+                    playerUnreachableInRoom = true;
+                    losLostTimer = 0f;
+                    cachedHasLineOfSight = false;
+                }
             }
 
-            if (hasLineOfSight)
+            if (!playerUnreachableInRoom)
             {
-                losLostTimer = 0f;
-                hasValidDetection = true;
-            }
-            else if (isActivelyEngaged)
-            {
-                losLostTimer += Time.deltaTime;
-                hasValidDetection = losLostTimer <= lineOfSightGraceDuration;
+                bool hasLineOfSight = true;
+                if (requireLineOfSightToDetect)
+                {
+                    if (Time.time >= nextLosCheckTime || currentState == ZombieState.Attack)
+                    {
+                        cachedHasLineOfSight = HasLineOfSightToPlayer();
+                        nextLosCheckTime = Time.time + 0.08f;
+                    }
+
+                    hasLineOfSight = cachedHasLineOfSight;
+                }
+
+                if (hasLineOfSight)
+                {
+                    losLostTimer = 0f;
+                    hasValidDetection = true;
+                }
+                else if (isActivelyEngaged)
+                {
+                    losLostTimer += Time.deltaTime;
+                    hasValidDetection = losLostTimer <= lineOfSightGraceDuration;
+                }
             }
         }
         else
@@ -275,6 +309,8 @@ public class ZombieAI : MonoBehaviour
             losLostTimer = 0f;
             cachedHasLineOfSight = false;
             nextLosCheckTime = 0f;
+            cachedPlayerReachable = true;
+            nextReachableCheckTime = 0f;
         }
 
         if (hasValidDetection)
@@ -312,7 +348,15 @@ public class ZombieAI : MonoBehaviour
         }
         else
         {
-            if (currentState == ZombieState.Chase || currentState == ZombieState.Attack)
+            if (playerUnreachableInRoom &&
+                (currentState == ZombieState.Chase ||
+                 currentState == ZombieState.Attack ||
+                 currentState == ZombieState.Search))
+            {
+                // Player masuk ruangan/kelas: zombie langsung lepas target dan kembali patroli menjauh dari pintu
+                ReturnToPatrolFromRoomEscape();
+            }
+            else if (currentState == ZombieState.Chase || currentState == ZombieState.Attack)
             {
                 BeginSearch();
             }
@@ -413,7 +457,78 @@ public class ZombieAI : MonoBehaviour
         patrolWaitTimer = Random.Range(0.6f, 1.3f);
     }
 
-    private bool TryPickPatrolDestination()
+    private bool IsPlayerReachableOnNavMesh(float allowedVerticalDelta)
+    {
+        if (player == null || agent == null || !agent.enabled || !agent.isOnNavMesh)
+            return false;
+
+        if (!NavMesh.SamplePosition(player.position, out NavMeshHit playerNavHit, 1.5f, agent.areaMask))
+            return false;
+
+        // Pastikan sample NavMesh tidak "loncat" keluar pintu saat player berada di dalam kelas/ruangan tertutup
+        float snapHorizDist = Vector2.Distance(
+            new Vector2(player.position.x, player.position.z),
+            new Vector2(playerNavHit.position.x, playerNavHit.position.z)
+        );
+        if (snapHorizDist > 0.75f)
+            return false;
+
+        if (Mathf.Abs(playerNavHit.position.y - transform.position.y) > allowedVerticalDelta)
+            return false;
+
+        if (chaseCheckPath == null)
+            chaseCheckPath = new NavMeshPath();
+
+        if (!agent.CalculatePath(playerNavHit.position, chaseCheckPath))
+            return false;
+
+        if (chaseCheckPath.status != NavMeshPathStatus.PathComplete ||
+            chaseCheckPath.corners == null ||
+            chaseCheckPath.corners.Length == 0)
+        {
+            return false;
+        }
+
+        Vector3 lastCorner = chaseCheckPath.corners[chaseCheckPath.corners.Length - 1];
+        float endDist = Vector2.Distance(
+            new Vector2(lastCorner.x, lastCorner.z),
+            new Vector2(player.position.x, player.position.z)
+        );
+        return endDist <= 1.0f;
+    }
+
+    private void ReturnToPatrolFromRoomEscape()
+    {
+        wasChasing = false;
+        currentState = ZombieState.Patrol;
+        hasPatrolDestination = false;
+        stuckDuration = 0f;
+        losLostTimer = 0f;
+        patrolWaitTimer = 0f;
+
+        agent.stoppingDistance = patrolStoppingDistance;
+        agent.speed = patrolSpeed * patrolSpeedMultiplier;
+        agent.acceleration = patrolAcceleration;
+        agent.angularSpeed = patrolAngularSpeed;
+        agent.autoBraking = true;
+        agent.isStopped = false;
+        agent.ResetPath();
+
+        if (enablePatrol)
+        {
+            if (!TryPickPatrolDestination(preferAwayFromPlayer: true))
+            {
+                patrolWaitTimer = 0.25f;
+                agent.isStopped = true;
+            }
+        }
+        else
+        {
+            agent.isStopped = true;
+        }
+    }
+
+    private bool TryPickPatrolDestination(bool preferAwayFromPlayer = false)
     {
         if (patrolPath == null)
             patrolPath = new NavMeshPath();
@@ -421,6 +536,9 @@ public class ZombieAI : MonoBehaviour
         Vector2 currentXZ = new Vector2(transform.position.x, transform.position.z);
         Vector2 originXZ = new Vector2(patrolOrigin.x, patrolOrigin.z);
         bool outsidePatrolArea = Vector2.Distance(currentXZ, originXZ) > effectivePatrolRadius * 1.15f;
+        float currentPlayerHorizDist = player != null
+            ? Vector2.Distance(currentXZ, new Vector2(player.position.x, player.position.z))
+            : 0f;
 
         for (int attempt = 0; attempt < 10; attempt++)
         {
@@ -448,6 +566,13 @@ public class ZombieAI : MonoBehaviour
             Vector2 hitXZ = new Vector2(navHit.position.x, navHit.position.z);
             if (Vector2.Distance(hitXZ, originXZ) > effectivePatrolRadius + 0.5f)
                 continue;
+
+            if (preferAwayFromPlayer && player != null && attempt < 6)
+            {
+                float distToPlayer = Vector2.Distance(hitXZ, new Vector2(player.position.x, player.position.z));
+                if (distToPlayer < Mathf.Max(4.5f, currentPlayerHorizDist + 1.5f))
+                    continue;
+            }
 
             float requiredStep = attempt >= 8 ? 1.5f : minPatrolStepDistance;
             if (Vector3.Distance(transform.position, navHit.position) < requiredStep)
@@ -541,9 +666,17 @@ public class ZombieAI : MonoBehaviour
         searchTimer -= Time.deltaTime;
 
         bool reachedTarget = !agent.pathPending && agent.hasPath && agent.remainingDistance <= 1.2f;
-        bool invalidPath = !agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathInvalid;
+        bool invalidOrPartialPath =
+            !agent.pathPending &&
+            (agent.pathStatus == NavMeshPathStatus.PathInvalid || agent.pathStatus == NavMeshPathStatus.PathPartial);
 
-        if (searchTimer <= 0f || reachedTarget || invalidPath)
+        if (invalidOrPartialPath)
+        {
+            ReturnToPatrolFromRoomEscape();
+            return;
+        }
+
+        if (searchTimer <= 0f || reachedTarget)
         {
             wasChasing = false;
             currentState = ZombieState.Patrol;

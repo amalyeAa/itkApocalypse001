@@ -18,6 +18,9 @@ public class GameOverManager : MonoBehaviour
     public TMP_Text reviveStatusText;
 
     private bool isGameOver = false;
+    private bool isTimeLimitGameOver = false;
+
+    public bool IsTimeLimitGameOver => isTimeLimitGameOver;
 
     void Start()
     {
@@ -30,28 +33,63 @@ public class GameOverManager : MonoBehaviour
 
     public void TriggerGameOver()
     {
+        TriggerGameOverInternal(allowRevive: true, customReason: null);
+    }
+
+    public void TriggerTimeLimitGameOver(string reason = null)
+    {
+        string finalReason = string.IsNullOrEmpty(reason)
+            ? "Batas waktu survival 5 hari telah berakhir! Kamu gagal menyelesaikan evakuasi."
+            : reason;
+
+        TriggerGameOverInternal(allowRevive: false, customReason: finalReason);
+    }
+
+    private void TriggerGameOverInternal(bool allowRevive, string customReason)
+    {
         if (isGameOver) return;
 
+        SurvivalCycleManager cycle = FindAnyObjectByType<SurvivalCycleManager>();
+        if (cycle != null && cycle.GameCompleted) return;
+
+        EvacuationEndingManager ending = FindAnyObjectByType<EvacuationEndingManager>();
+        if (ending != null && ending.IsEndingActive) return;
+
         isGameOver = true;
+        isTimeLimitGameOver = !allowRevive;
 
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true);
         }
 
-        RefreshReviveUI();
+        if (allowRevive)
+        {
+            RefreshReviveUI();
+        }
+        else
+        {
+            if (reviveWithWoodButton != null)
+                reviveWithWoodButton.interactable = false;
+            if (reviveWithMidtransButton != null)
+                reviveWithMidtransButton.interactable = false;
+            if (topUpCoinFromGameOverButton != null)
+                topUpCoinFromGameOverButton.interactable = false;
+            if (reviveStatusText != null)
+                reviveStatusText.text = customReason;
+        }
 
         Time.timeScale = 0f;
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        Debug.Log("GAME OVER!");
+        Debug.Log(allowRevive ? "GAME OVER!" : $"GAME OVER! ({customReason})");
     }
 
     public void ReviveWithWood()
     {
-        if (!isGameOver) return;
+        if (!isGameOver || isTimeLimitGameOver) return;
 
         if (shopAndPaymentManager == null)
             shopAndPaymentManager = FindAnyObjectByType<ShopAndPaymentManager>();
@@ -82,7 +120,7 @@ public class GameOverManager : MonoBehaviour
 
     public void ReviveWithMidtrans()
     {
-        if (!isGameOver) return;
+        if (!isGameOver || isTimeLimitGameOver) return;
 
         if (shopAndPaymentManager == null)
             shopAndPaymentManager = FindAnyObjectByType<ShopAndPaymentManager>();
@@ -126,7 +164,7 @@ public class GameOverManager : MonoBehaviour
 
     public void OpenTopUpCoin()
     {
-        if (!isGameOver) return;
+        if (!isGameOver || isTimeLimitGameOver) return;
 
         if (shopAndPaymentManager == null)
             shopAndPaymentManager = FindAnyObjectByType<ShopAndPaymentManager>();
@@ -177,6 +215,7 @@ public class GameOverManager : MonoBehaviour
     public void ResetGameOver()
     {
         isGameOver = false;
+        isTimeLimitGameOver = false;
 
         if (gameOverPanel != null)
         {

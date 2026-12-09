@@ -118,3 +118,7 @@ InitTestScene*.unity*
 PaymentBackend/.env
 PaymentBackend/data/
 PaymentBackend/node_modules/
+
+# Local Windows build exports
+ITK-Apocalypse-Build/
+ITK-Apocalypse.zip

@@ -55,6 +55,10 @@ public class SurvivalCycleManager : MonoBehaviour
     [Header("Stage Clear Mode")]
     public bool useKillTargetOnly = true;
 
+    [Header("Survival Time Limit")]
+    [Min(1)] public int maxSurvivalDays = 5;
+    public GameOverManager gameOverManager;
+
     private GameObject runtimeCompletionBanner;
     private TMP_Text runtimeCompletionBannerText;
 
@@ -69,6 +73,7 @@ public class SurvivalCycleManager : MonoBehaviour
 
     private bool canAdvance = false;
     private bool gameCompleted = false;
+    private bool timeLimitFailed = false;
 
     public int CurrentDay => currentDay;
     public int CurrentBuildingIndex => currentBuildingIndex;
@@ -78,6 +83,7 @@ public class SurvivalCycleManager : MonoBehaviour
     public int TotalZombiesKilled => totalZombiesKilled;
     public bool CanAdvance => canAdvance;
     public bool GameCompleted => gameCompleted;
+    public bool IsTimeLimitFailed => timeLimitFailed;
     public float CurrentHour => currentHour;
     public bool IsDaytime => currentHour >= 6f && currentHour < 18f;
     public string CurrentBuildingName =>
@@ -104,6 +110,12 @@ public class SurvivalCycleManager : MonoBehaviour
     {
         currentHour = startingHour;
 
+        if (gameOverManager == null)
+            gameOverManager = FindAnyObjectByType<GameOverManager>();
+
+        if (evacuationEndingManager == null)
+            evacuationEndingManager = FindAnyObjectByType<EvacuationEndingManager>();
+
         if (completionPanel != null)
         {
             completionPanel.SetActive(false);
@@ -115,8 +127,13 @@ public class SurvivalCycleManager : MonoBehaviour
 
     void Update()
     {
-        if (gameCompleted)
+        if (gameCompleted ||
+            timeLimitFailed ||
+            (gameOverManager != null && gameOverManager.IsGameOver()) ||
+            (evacuationEndingManager != null && evacuationEndingManager.IsEndingActive))
+        {
             return;
+        }
 
         elapsedTime += Time.deltaTime;
 
@@ -129,6 +146,8 @@ public class SurvivalCycleManager : MonoBehaviour
         {
             elapsedTime -= safeSecondsPerDay;
             CompleteOneDay();
+            if (gameCompleted || timeLimitFailed)
+                return;
         }
 
         UpdateHUD();
@@ -137,17 +156,64 @@ public class SurvivalCycleManager : MonoBehaviour
 
     void CompleteOneDay()
     {
-        currentDay++;
+        if (gameCompleted || timeLimitFailed)
+            return;
+
         daysSurvivedInBuilding++;
+
+        // Batas maksimal survival adalah akhir Day 5 (jika Day 5 selesai tanpa Victory -> Game Over)
+        if (maxSurvivalDays > 0 && currentDay >= maxSurvivalDays)
+        {
+            if (!gameCompleted)
+            {
+                TriggerSurvivalTimeLimitGameOver();
+            }
+            return;
+        }
+
+        currentDay++;
 
         Debug.Log("Day " + currentDay);
 
         EvaluateStageClearCondition();
     }
 
+    private void TriggerSurvivalTimeLimitGameOver()
+    {
+        if (gameCompleted ||
+            timeLimitFailed ||
+            (evacuationEndingManager != null && evacuationEndingManager.IsEndingActive))
+        {
+            return;
+        }
+
+        timeLimitFailed = true;
+
+        if (completionPanel != null)
+            completionPanel.SetActive(false);
+        if (runtimeCompletionBanner != null)
+            runtimeCompletionBanner.SetActive(false);
+
+        UpdateHUD();
+
+        if (gameOverManager == null)
+            gameOverManager = FindAnyObjectByType<GameOverManager>();
+
+        if (gameOverManager != null)
+        {
+            gameOverManager.TriggerTimeLimitGameOver(
+                $"Batas waktu survival {maxSurvivalDays} hari telah berakhir! Evakuasi gagal."
+            );
+        }
+        else
+        {
+            Debug.LogWarning("[SurvivalCycleManager] GameOverManager tidak ditemukan saat batas Day 5 berakhir.");
+        }
+    }
+
     public void RegisterZombieKill(int zombieStage = 0)
     {
-        if (gameCompleted)
+        if (gameCompleted || timeLimitFailed || (gameOverManager != null && gameOverManager.IsGameOver()))
             return;
 
         if (zombieStage > 0 && zombieStage != CurrentStageNumber)
@@ -186,7 +252,11 @@ public class SurvivalCycleManager : MonoBehaviour
         );
 
         if (dayText != null)
-            dayText.text = "DAY " + currentDay;
+        {
+            dayText.text = maxSurvivalDays > 0
+                ? $"DAY {Mathf.Min(currentDay, maxSurvivalDays)}/{maxSurvivalDays}"
+                : "DAY " + currentDay;
+        }
 
         if (timeText != null)
             timeText.text = string.Format(
@@ -346,8 +416,14 @@ public class SurvivalCycleManager : MonoBehaviour
 
     public bool AdvanceToNextBuilding()
     {
-        if (!canAdvance || !HasMetKillTarget || gameCompleted)
+        if (!canAdvance ||
+            !HasMetKillTarget ||
+            gameCompleted ||
+            timeLimitFailed ||
+            (gameOverManager != null && gameOverManager.IsGameOver()))
+        {
             return false;
+        }
 
         if (completionPanel != null)
         {
@@ -399,7 +475,7 @@ public class SurvivalCycleManager : MonoBehaviour
     /// </summary>
     public void ForceCompleteDay()
     {
-        if (gameCompleted)
+        if (gameCompleted || timeLimitFailed || (gameOverManager != null && gameOverManager.IsGameOver()))
             return;
 
         CompleteOneDay();
