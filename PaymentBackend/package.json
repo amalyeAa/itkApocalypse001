@@ -1,0 +1,11 @@
+{
+  "name": "itk-apocalypse-payment-backend",
+  "version": "1.0.0",
+  "description": "Local Midtrans Sandbox payment backend for ITK Apocalypse",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/payment.test.js"
+  },
+  "private": true
+}

@@ -28,9 +28,31 @@ public class SurvivalStats : MonoBehaviour
     private float hunger;
     private float stamina;
 
+    public float CurrentHealth => health;
+    public float CurrentHunger => hunger;
     public float CurrentStamina => stamina;
+    public bool IsGameOver => isGameOver;
+
+    /// <summary>
+    /// Dipanggil setiap kali HP player benar-benar berkurang akibat damage.
+    /// Parameter: (actualDamage, normalizedDamageRatio terhadap maxHealth).
+    /// </summary>
+    public event System.Action<float, float> OnDamageTaken;
+
+    /// <summary>
+    /// Dipanggil saat player di-revive sehingga efek visual damage bisa dibersihkan.
+    /// </summary>
+    public event System.Action OnPlayerRevived;
 
     private bool isGameOver = false;
+
+    void Awake()
+    {
+        if (GetComponent<PlayerDamageFeedback>() == null)
+        {
+            gameObject.AddComponent<PlayerDamageFeedback>();
+        }
+    }
 
     void Start()
     {
@@ -117,17 +139,41 @@ public class SurvivalStats : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (isGameOver) return;
+        if (isGameOver || amount <= 0f) return;
 
+        float previousHealth = health;
         health -= amount;
         health = Mathf.Clamp(health, 0f, maxHealth);
 
+        float actualDamage = previousHealth - health;
         UpdateUI();
+
+        if (actualDamage > 0f)
+        {
+            float normalizedDamage = maxHealth > 0f ? Mathf.Clamp01(actualDamage / maxHealth) : 0f;
+            OnDamageTaken?.Invoke(actualDamage, normalizedDamage);
+        }
 
         if (health <= 0f)
         {
             TriggerGameOver();
         }
+    }
+
+    public void Revive(float healthRatio = 0.6f, float hungerRatio = 0.6f)
+    {
+        isGameOver = false;
+        health = Mathf.Clamp(maxHealth * Mathf.Clamp01(healthRatio), 1f, maxHealth);
+        hunger = Mathf.Clamp(maxHunger * Mathf.Clamp01(hungerRatio), 1f, maxHunger);
+        stamina = maxStamina;
+
+        if (gameOverManager != null)
+        {
+            gameOverManager.ResetGameOver();
+        }
+
+        UpdateUI();
+        OnPlayerRevived?.Invoke();
     }
 
     void TriggerGameOver()

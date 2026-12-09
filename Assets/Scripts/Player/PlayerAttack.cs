@@ -31,6 +31,11 @@ public class PlayerAttack : MonoBehaviour
     [Range(0f, 1f)]
     public float impactPoint = 0.55f;
 
+    [Header("Audio")]
+    public AudioSource weaponAudioSource;
+    public AudioClip woodSwingClip;
+    [Range(0f, 1f)] public float woodSwingVolume = 0.85f;
+
     private float nextAttackTime;
     private bool isAttacking;
 
@@ -39,7 +44,15 @@ public class PlayerAttack : MonoBehaviour
         if (inventoryManager == null)
         {
             inventoryManager =
-                FindFirstObjectByType<InventoryManager>();
+                FindAnyObjectByType<InventoryManager>();
+        }
+
+        if (weaponAudioSource == null)
+        {
+            weaponAudioSource = gameObject.AddComponent<AudioSource>();
+            weaponAudioSource.playOnAwake = false;
+            weaponAudioSource.loop = false;
+            weaponAudioSource.spatialBlend = 0f;
         }
     }
 
@@ -88,6 +101,8 @@ public class PlayerAttack : MonoBehaviour
             yield break;
 
         isAttacking = true;
+
+        PlayWoodSwingSound();
 
         Transform woodTransform = woodObject.transform;
 
@@ -176,6 +191,22 @@ public class PlayerAttack : MonoBehaviour
         inventoryManager.UseWoodDurability();
 
         isAttacking = false;
+    }
+
+    void PlayWoodSwingSound()
+    {
+        if (weaponAudioSource == null)
+            return;
+
+        AudioClip clip = woodSwingClip != null
+            ? woodSwingClip
+            : (GameAudioManager.Instance != null ? GameAudioManager.Instance.woodSwingClip : null);
+
+        if (clip != null)
+        {
+            weaponAudioSource.pitch = Random.Range(0.95f, 1.05f);
+            weaponAudioSource.PlayOneShot(clip, woodSwingVolume);
+        }
     }
 
     void PerformAttack(float range, float damage)

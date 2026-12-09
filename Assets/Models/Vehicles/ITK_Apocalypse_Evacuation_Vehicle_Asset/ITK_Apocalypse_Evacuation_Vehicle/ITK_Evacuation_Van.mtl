@@ -1,0 +1,83 @@
+newmtl Body_Desaturated_Teal
+Kd 0.18 0.29 0.31
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 780
+d 1.0
+
+newmtl Body_Upper_Light
+Kd 0.34 0.43 0.43
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 720
+d 1.0
+
+newmtl Window_Dark_Glass
+Kd 0.055 0.105 0.13
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 850
+d 1.0
+
+newmtl Rubber_Tire
+Kd 0.025 0.03 0.032
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 350
+d 1.0
+
+newmtl Wheel_Metal
+Kd 0.42 0.47 0.48
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 820
+d 1.0
+
+newmtl Bumper_Dark
+Kd 0.09 0.105 0.11
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 550
+d 1.0
+
+newmtl Headlight_Warm
+Kd 0.95 0.78 0.48
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 900
+d 1.0
+
+newmtl Taillight_Red
+Kd 0.58 0.07 0.045
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 750
+d 1.0
+
+newmtl Signal_Amber
+Kd 0.95 0.43 0.06
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 720
+d 1.0
+
+newmtl Trim_Dark
+Kd 0.11 0.13 0.135
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 500
+d 1.0
+
+newmtl Seat_Interior
+Kd 0.14 0.16 0.16
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 550
+d 1.0
+
+newmtl Reflective_Stripe
+Kd 0.72 0.58 0.28
+Ka 0.08 0.08 0.08
+Ks 0.18 0.18 0.18
+Ns 720
+d 1.0

@@ -21,6 +21,12 @@ public class InventoryManager : MonoBehaviour
     public float foodRestore = 30f;
     public float bandageRestore = 40f;
 
+    [Header("Item Audio")]
+    public AudioSource itemAudioSource;
+    public AudioClip foodEatClip;
+    public AudioClip bandageUseClip;
+    [Range(0f, 1f)] public float itemUseVolume = 0.85f;
+
     private int foodCount = 0;
     private int bandageCount = 0;
     private int woodCount = 0;
@@ -29,6 +35,10 @@ public class InventoryManager : MonoBehaviour
 
     private bool isWoodEquipped = false;
 
+    public int FoodCount => foodCount;
+    public int BandageCount => bandageCount;
+    public int WoodCount => woodCount;
+    public int CurrentWoodDurability => currentWoodDurability;
     public bool HasWood => woodCount > 0;
     public bool IsWoodEquipped => isWoodEquipped;
 
@@ -39,11 +49,22 @@ public class InventoryManager : MonoBehaviour
         if (woodHeldObject != null)
             woodHeldObject.SetActive(false);
 
+        if (itemAudioSource == null)
+        {
+            itemAudioSource = gameObject.AddComponent<AudioSource>();
+            itemAudioSource.playOnAwake = false;
+            itemAudioSource.loop = false;
+            itemAudioSource.spatialBlend = 0f;
+        }
+
         UpdateInventoryUI();
     }
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         if (Input.GetKeyDown(KeyCode.Alpha1))
             UseFood();
 
@@ -74,6 +95,53 @@ public class InventoryManager : MonoBehaviour
         UpdateInventoryUI();
     }
 
+    public void RepairOrAddWood()
+    {
+        if (woodCount <= 0)
+        {
+            woodCount = 1;
+        }
+
+        currentWoodDurability = maxWoodDurability;
+        UpdateInventoryUI();
+    }
+
+    public bool ConsumeWood(int amount)
+    {
+        if (amount <= 0 || woodCount < amount)
+            return false;
+
+        woodCount -= amount;
+
+        if (woodCount <= 0)
+        {
+            woodCount = 0;
+            isWoodEquipped = false;
+            currentWoodDurability = 0;
+
+            if (woodHeldObject != null)
+                woodHeldObject.SetActive(false);
+        }
+
+        UpdateInventoryUI();
+        return true;
+    }
+
+    public bool RepairWoodWithCost(int woodCost)
+    {
+        if (woodCount <= 0 || currentWoodDurability >= maxWoodDurability)
+            return false;
+
+        if (woodCost > 0 && woodCount > woodCost)
+        {
+            woodCount -= woodCost;
+        }
+
+        currentWoodDurability = maxWoodDurability;
+        UpdateInventoryUI();
+        return true;
+    }
+
     void UseFood()
     {
         if (foodCount <= 0 || survivalStats == null)
@@ -81,6 +149,11 @@ public class InventoryManager : MonoBehaviour
 
         foodCount--;
         survivalStats.RestoreHunger(foodRestore);
+
+        AudioClip clip = foodEatClip != null
+            ? foodEatClip
+            : (GameAudioManager.Instance != null ? GameAudioManager.Instance.foodEatClip : null);
+        PlayItemSound(clip);
 
         UpdateInventoryUI();
 
@@ -95,9 +168,22 @@ public class InventoryManager : MonoBehaviour
         bandageCount--;
         survivalStats.RestoreHealth(bandageRestore);
 
+        AudioClip clip = bandageUseClip != null
+            ? bandageUseClip
+            : (GameAudioManager.Instance != null ? GameAudioManager.Instance.bandageUseClip : null);
+        PlayItemSound(clip);
+
         UpdateInventoryUI();
 
         Debug.Log("Bandage digunakan!");
+    }
+
+    void PlayItemSound(AudioClip clip)
+    {
+        if (itemAudioSource != null && clip != null)
+        {
+            itemAudioSource.PlayOneShot(clip, itemUseVolume);
+        }
     }
 
     void EquipWood()

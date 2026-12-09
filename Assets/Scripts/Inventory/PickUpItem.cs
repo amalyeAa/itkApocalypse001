@@ -20,7 +20,7 @@ public class PickupItem : MonoBehaviour
     public void PickUp()
     {
         InventoryManager inventory =
-            FindFirstObjectByType<InventoryManager>();
+            FindAnyObjectByType<InventoryManager>();
 
         if (inventory == null)
         {

@@ -112,3 +112,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Payment backend secrets and runtime data
+.env
+PaymentBackend/.env
+PaymentBackend/data/

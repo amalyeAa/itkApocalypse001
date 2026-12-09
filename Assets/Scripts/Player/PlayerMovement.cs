@@ -16,6 +16,13 @@ public class PlayerMovement : MonoBehaviour
     public float minLookAngle = -80f;
     public float maxLookAngle = 80f;
 
+    [Header("Footstep Audio")]
+    public AudioSource footstepAudioSource;
+    public AudioClip walkClip;
+    public AudioClip runClip;
+    [Range(0f, 1f)] public float walkVolume = 0.55f;
+    [Range(0f, 1f)] public float runVolume = 0.75f;
+
     private CharacterController controller;
     private SurvivalStats survivalStats;
 
@@ -34,10 +41,29 @@ public class PlayerMovement : MonoBehaviour
         {
             Debug.LogError("SurvivalStats belum terpasang pada Player!");
         }
+
+        if (footstepAudioSource == null)
+        {
+            footstepAudioSource = gameObject.AddComponent<AudioSource>();
+            footstepAudioSource.loop = true;
+            footstepAudioSource.playOnAwake = false;
+            footstepAudioSource.spatialBlend = 0f;
+        }
+    }
+
+    void OnDisable()
+    {
+        StopFootsteps();
     }
 
     void Update()
     {
+        if (Time.timeScale == 0f)
+        {
+            StopFootsteps();
+            return;
+        }
+
         MovePlayer();
         LookAround();
     }
@@ -72,6 +98,8 @@ public class PlayerMovement : MonoBehaviour
             move.normalized * currentSpeed * Time.deltaTime
         );
 
+        UpdateFootsteps(isGrounded && isMoving, canRun);
+
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
@@ -80,6 +108,50 @@ public class PlayerMovement : MonoBehaviour
         velocity.y += gravity * Time.deltaTime;
 
         controller.Move(velocity * Time.deltaTime);
+    }
+
+    void UpdateFootsteps(bool shouldPlay, bool isRunning)
+    {
+        if (footstepAudioSource == null)
+            return;
+
+        AudioClip resolvedWalk = walkClip != null
+            ? walkClip
+            : (GameAudioManager.Instance != null ? GameAudioManager.Instance.walkClip : null);
+
+        AudioClip resolvedRun = runClip != null
+            ? runClip
+            : (GameAudioManager.Instance != null ? GameAudioManager.Instance.runClip : null);
+
+        AudioClip targetClip = isRunning ? resolvedRun : resolvedWalk;
+        if (targetClip == null)
+            targetClip = resolvedWalk;
+
+        if (!shouldPlay || targetClip == null)
+        {
+            StopFootsteps();
+            return;
+        }
+
+        footstepAudioSource.volume = isRunning ? runVolume : walkVolume;
+
+        if (footstepAudioSource.clip != targetClip)
+        {
+            footstepAudioSource.clip = targetClip;
+            footstepAudioSource.Play();
+        }
+        else if (!footstepAudioSource.isPlaying)
+        {
+            footstepAudioSource.Play();
+        }
+    }
+
+    void StopFootsteps()
+    {
+        if (footstepAudioSource != null && footstepAudioSource.isPlaying)
+        {
+            footstepAudioSource.Stop();
+        }
     }
 
     void LookAround()

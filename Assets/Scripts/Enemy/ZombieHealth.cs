@@ -21,6 +21,7 @@ public class ZombieHealth : MonoBehaviour
     private ProceduralZombieAnimator zombieAnimator;
     private ZombieAI zombieAI;
     private Camera playerCamera;
+    private SurvivalCycleManager survivalCycleManager;
 
     void Start()
     {
@@ -30,6 +31,7 @@ public class ZombieHealth : MonoBehaviour
             GetComponent<ProceduralZombieAnimator>();
 
         zombieAI = GetComponent<ZombieAI>();
+        survivalCycleManager = FindAnyObjectByType<SurvivalCycleManager>();
 
         playerCamera = Camera.main;
 
@@ -89,6 +91,25 @@ public class ZombieHealth : MonoBehaviour
         }
     }
 
+    public void ApplyStageHealth(int stage)
+    {
+        switch (Mathf.Clamp(stage, 1, 3))
+        {
+            case 1:
+                maxHealth = 100f;
+                break;
+            case 2:
+                maxHealth = 125f;
+                break;
+            default:
+                maxHealth = 150f;
+                break;
+        }
+
+        currentHealth = maxHealth;
+        UpdateHealthBar();
+    }
+
     void Die()
     {
         if (isDead) return;
@@ -96,6 +117,17 @@ public class ZombieHealth : MonoBehaviour
         isDead = true;
 
         Debug.Log("Zombie berhasil dikalahkan!");
+
+        if (survivalCycleManager == null)
+        {
+            survivalCycleManager = FindAnyObjectByType<SurvivalCycleManager>();
+        }
+
+        if (survivalCycleManager != null)
+        {
+            int stage = zombieAI != null ? zombieAI.stageLevel : 0;
+            survivalCycleManager.RegisterZombieKill(stage);
+        }
 
         if (healthBarCanvas != null)
         {

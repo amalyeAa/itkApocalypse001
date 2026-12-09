@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 using TMPro;
 
@@ -19,8 +20,12 @@ public class SurvivalCycleManager : MonoBehaviour
     public TMP_Text timeText;
     public TMP_Text phaseText;
     public TMP_Text survivalProgressText;
+    public TMP_Text zombieKillProgressText;
     public GameObject completionPanel;
     public TMP_Text completionText;
+
+    [Header("Ending")]
+    public EvacuationEndingManager evacuationEndingManager;
 
     [Header("Survival Progress")]
     public string[] buildingNames =
@@ -37,9 +42,20 @@ public class SurvivalCycleManager : MonoBehaviour
         1
     };
 
+    public int[] requiredKills =
+    {
+        5,
+        8,
+        12
+    };
+
+    public bool requireBothDaysAndKills = true;
+
     private int currentBuildingIndex = 0;
     private int currentDay = 1;
     private int daysSurvivedInBuilding = 0;
+    private int zombiesKilledInBuilding = 0;
+    private int totalZombiesKilled = 0;
 
     private float currentHour;
     private float elapsedTime = 0f;
@@ -49,7 +65,33 @@ public class SurvivalCycleManager : MonoBehaviour
 
     public int CurrentDay => currentDay;
     public int CurrentBuildingIndex => currentBuildingIndex;
+    public int CurrentStageNumber => currentBuildingIndex + 1;
+    public int DaysSurvivedInBuilding => daysSurvivedInBuilding;
+    public int ZombiesKilledInBuilding => zombiesKilledInBuilding;
+    public int TotalZombiesKilled => totalZombiesKilled;
     public bool CanAdvance => canAdvance;
+    public bool GameCompleted => gameCompleted;
+    public float CurrentHour => currentHour;
+    public bool IsDaytime => currentHour >= 6f && currentHour < 18f;
+    public string CurrentBuildingName =>
+        (buildingNames != null && currentBuildingIndex >= 0 && currentBuildingIndex < buildingNames.Length)
+            ? buildingNames[currentBuildingIndex]
+            : string.Empty;
+    public string CurrentStageLabel => $"Stage {CurrentStageNumber} - {CurrentBuildingName}";
+    public int CurrentRequiredDays =>
+        (requiredDays != null && currentBuildingIndex >= 0 && currentBuildingIndex < requiredDays.Length)
+            ? requiredDays[currentBuildingIndex]
+            : 0;
+    public int CurrentRequiredKills =>
+        (requiredKills != null && currentBuildingIndex >= 0 && currentBuildingIndex < requiredKills.Length)
+            ? requiredKills[currentBuildingIndex]
+            : 0;
+    public bool HasMetDayTarget => daysSurvivedInBuilding >= CurrentRequiredDays;
+    public bool HasMetKillTarget => zombiesKilledInBuilding >= CurrentRequiredKills;
+
+    public event Action<int, string> OnBuildingAdvanced;
+    public event Action<int, int> OnZombieKillProgressChanged;
+    public event Action<int> OnGameCompleted;
 
     void Start()
     {
@@ -92,17 +134,39 @@ public class SurvivalCycleManager : MonoBehaviour
 
         Debug.Log("Day " + currentDay);
 
-        if (daysSurvivedInBuilding >=
-            requiredDays[currentBuildingIndex])
+        EvaluateStageClearCondition();
+    }
+
+    public void RegisterZombieKill(int zombieStage = 0)
+    {
+        if (gameCompleted)
+            return;
+
+        if (zombieStage > 0 && zombieStage != CurrentStageNumber)
+            return;
+
+        zombiesKilledInBuilding++;
+        totalZombiesKilled++;
+
+        OnZombieKillProgressChanged?.Invoke(zombiesKilledInBuilding, CurrentRequiredKills);
+        EvaluateStageClearCondition();
+        UpdateHUD();
+    }
+
+    private void EvaluateStageClearCondition()
+    {
+        if (gameCompleted || canAdvance)
+            return;
+
+        bool targetMet = requireBothDaysAndKills
+            ? (HasMetDayTarget && HasMetKillTarget)
+            : HasMetKillTarget;
+
+        if (targetMet)
         {
             canAdvance = true;
-
             ShowCompletionMessage();
-
-            Debug.Log(
-                buildingNames[currentBuildingIndex] +
-                " berhasil dilewati!"
-            );
+            Debug.Log($"{CurrentStageLabel} target terpenuhi! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)");
         }
     }
 
@@ -121,8 +185,7 @@ public class SurvivalCycleManager : MonoBehaviour
                 "{0:00}:{1:00}", hour, minute
             );
 
-        bool isDaytime = currentHour >= 6f &&
-                         currentHour < 18f;
+        bool isDaytime = IsDaytime;
 
         if (phaseText != null)
         {
@@ -131,15 +194,27 @@ public class SurvivalCycleManager : MonoBehaviour
                 : "NIGHTTIME";
         }
 
+        string killProgressLabel = $"{zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated";
+
+        if (zombieKillProgressText != null)
+        {
+            zombieKillProgressText.text = killProgressLabel;
+        }
+
         if (survivalProgressText != null)
         {
-            survivalProgressText.text =
-                buildingNames[currentBuildingIndex] +
+            string baseProgress =
+                "Stage " + CurrentStageNumber +
+                " (" + CurrentBuildingName + ")" +
                 " - Survived: " +
                 daysSurvivedInBuilding +
                 "/" +
-                requiredDays[currentBuildingIndex] +
+                CurrentRequiredDays +
                 " Days";
+
+            survivalProgressText.text = zombieKillProgressText == null
+                ? baseProgress + "\n" + killProgressLabel
+                : baseProgress;
         }
     }
 
@@ -179,15 +254,30 @@ public class SurvivalCycleManager : MonoBehaviour
 
         if (completionText != null)
         {
-            completionText.text =
-                buildingNames[currentBuildingIndex] +
-                " SURVIVED!";
+            bool isFinalStage = buildingNames != null && currentBuildingIndex >= buildingNames.Length - 1;
+            if (isFinalStage)
+            {
+                completionText.text =
+                    $"SELAMAT! STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR!\n" +
+                    $"Seluruh stage berhasil diselesaikan! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
+                    "Menuju akses evakuasi!";
+            }
+            else
+            {
+                string nextBuilding = (buildingNames != null && currentBuildingIndex + 1 < buildingNames.Length)
+                    ? buildingNames[currentBuildingIndex + 1]
+                    : "Gedung Berikutnya";
+
+                completionText.text =
+                    $"STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
+                    $"Akses ke Stage {CurrentStageNumber + 1} ({nextBuilding}) sudah terbuka!";
+            }
         }
     }
 
     public bool AdvanceToNextBuilding()
     {
-        if (!canAdvance || gameCompleted)
+        if (!canAdvance || !HasMetKillTarget || gameCompleted)
             return false;
 
         if (completionPanel != null)
@@ -200,22 +290,45 @@ public class SurvivalCycleManager : MonoBehaviour
         {
             gameCompleted = true;
 
-            Debug.Log("ALL BUILDINGS COMPLETED!");
+            Debug.Log("ALL STAGES COMPLETED!");
+
+            OnGameCompleted?.Invoke(currentDay);
+
+            if (evacuationEndingManager != null)
+            {
+                evacuationEndingManager.TriggerEvacuationEnding(currentDay, buildingNames.Length, totalZombiesKilled);
+            }
 
             return true;
         }
 
         currentBuildingIndex++;
         daysSurvivedInBuilding = 0;
+        zombiesKilledInBuilding = 0;
         canAdvance = false;
 
         UpdateHUD();
+        OnZombieKillProgressChanged?.Invoke(zombiesKilledInBuilding, CurrentRequiredKills);
+
+        OnBuildingAdvanced?.Invoke(currentBuildingIndex, CurrentBuildingName);
 
         Debug.Log(
             "Entering " +
-            buildingNames[currentBuildingIndex]
+            CurrentStageLabel
         );
 
         return true;
+    }
+
+    /// <summary>
+    /// Memajukan progres sebanyak satu hari penuh (berguna untuk pengujian maupun skip waktu).
+    /// </summary>
+    public void ForceCompleteDay()
+    {
+        if (gameCompleted)
+            return;
+
+        CompleteOneDay();
+        UpdateHUD();
     }
 }

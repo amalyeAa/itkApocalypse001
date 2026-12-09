@@ -1,0 +1,42 @@
+{
+  "coinPackages": [
+    {
+      "id": "coin_small",
+      "name": "Paket Coin Kecil",
+      "description": "Cocok untuk membeli paket Wood atau cadangan Coin.",
+      "coinAmount": 100,
+      "priceIdr": 5000
+    },
+    {
+      "id": "coin_medium",
+      "name": "Paket Coin Menengah",
+      "description": "Cukup untuk 2x Revive atau kombinasi Revive + Beli Wood.",
+      "coinAmount": 250,
+      "priceIdr": 10000
+    },
+    {
+      "id": "coin_large",
+      "name": "Paket Coin Besar",
+      "description": "Paket hemat untuk bertahan hidup lebih lama di kampus ITK.",
+      "coinAmount": 600,
+      "priceIdr": 20000
+    }
+  ],
+  "coinItems": [
+    {
+      "id": "wood_durability",
+      "name": "Beli Wood",
+      "description": "Menambahkan +3 Wood langsung ke inventory Anda sebagai resource bertahan hidup.",
+      "coinCost": 50,
+      "woodAmount": 3,
+      "rewardType": "wood_resource"
+    },
+    {
+      "id": "wood_revive",
+      "name": "Revive Karakter",
+      "description": "Menghidupkan kembali karakter saat Game Over (Health 60% & Hunger 60%).",
+      "coinCost": 100,
+      "rewardType": "wood_revive"
+    }
+  ]
+}
