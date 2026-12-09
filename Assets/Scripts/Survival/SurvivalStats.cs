@@ -20,6 +20,7 @@ public class SurvivalStats : MonoBehaviour
     [Header("Stamina Settings")]
     public float staminaDrainRate = 25f;
     public float staminaRegenRate = 18f;
+    public float staminaExhaustRecoveryThreshold = 15f;
 
     [Header("Game Over")]
     public GameOverManager gameOverManager;
@@ -45,6 +46,7 @@ public class SurvivalStats : MonoBehaviour
     public event System.Action OnPlayerRevived;
 
     private bool isGameOver = false;
+    private bool isStaminaExhausted = false;
 
     void Awake()
     {
@@ -59,6 +61,7 @@ public class SurvivalStats : MonoBehaviour
         health = maxHealth;
         hunger = maxHunger;
         stamina = maxStamina;
+        isStaminaExhausted = false;
 
         UpdateUI();
     }
@@ -91,10 +94,20 @@ public class SurvivalStats : MonoBehaviour
     {
         if (isGameOver) return false;
 
-        if (wantsToRun && stamina > 0f)
+        if (isStaminaExhausted && stamina >= Mathf.Min(staminaExhaustRecoveryThreshold, maxStamina))
+        {
+            isStaminaExhausted = false;
+        }
+
+        if (wantsToRun && !isStaminaExhausted && stamina > 0f)
         {
             stamina -= staminaDrainRate * Time.deltaTime;
             stamina = Mathf.Clamp(stamina, 0f, maxStamina);
+
+            if (stamina <= 0f)
+            {
+                isStaminaExhausted = true;
+            }
 
             UpdateUI();
 
@@ -123,7 +136,7 @@ public class SurvivalStats : MonoBehaviour
 
     public void RestoreHealth(float amount)
     {
-        if (isGameOver) return;
+        if (isGameOver || amount <= 0f) return;
 
         health = Mathf.Clamp(health + amount, 0f, maxHealth);
         UpdateUI();
@@ -131,7 +144,7 @@ public class SurvivalStats : MonoBehaviour
 
     public void RestoreHunger(float amount)
     {
-        if (isGameOver) return;
+        if (isGameOver || amount <= 0f) return;
 
         hunger = Mathf.Clamp(hunger + amount, 0f, maxHunger);
         UpdateUI();
@@ -163,6 +176,7 @@ public class SurvivalStats : MonoBehaviour
     public void Revive(float healthRatio = 0.6f, float hungerRatio = 0.6f)
     {
         isGameOver = false;
+        isStaminaExhausted = false;
         health = Mathf.Clamp(maxHealth * Mathf.Clamp01(healthRatio), 1f, maxHealth);
         hunger = Mathf.Clamp(maxHunger * Mathf.Clamp01(hungerRatio), 1f, maxHunger);
         stamina = maxStamina;

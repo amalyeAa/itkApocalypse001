@@ -12,6 +12,10 @@ const {
   createSnapTransaction,
   fetchMidtransStatus,
 } = require('./midtransService');
+const {
+  detectFaces,
+  generateZombieFace,
+} = require('./zombieFaceService');
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
@@ -135,7 +139,7 @@ async function refreshTransactionFromMidtrans({ tx, config, store, fetchImpl }) 
   });
 }
 
-function createRequestHandler({ config, store, fetchImpl, catalogPath }) {
+function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorImpl, processorImpl }) {
   return async (req, res) => {
     try {
       if (req.method === 'OPTIONS') {
@@ -158,9 +162,47 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath }) {
           configured: config.isConfigured,
           hasServerKey: config.hasValidServerKey,
           hasClientKey: config.hasValidClientKey,
+          zombieFaceConfigured: Boolean(config.isZombieFaceConfigured),
           coinSystem: true,
           port: config.port,
         });
+        return;
+      }
+
+      if (req.method === 'GET' && pathname === '/api/zombie-face/health') {
+        sendJson(res, 200, {
+          ok: true,
+          backendRunning: true,
+          configured: true,
+          engine: 'local',
+          requiresApiKey: false,
+          status: 'ready',
+          message: 'Backend AI Zombie Face aktif (mode lokal tanpa API berbayar) dan siap menerima permintaan.',
+          privacyNotice:
+            'Foto wajah hanya diproses di memori server secara lokal untuk membuat tekstur wajah zombie dan tidak disimpan permanen.',
+        });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/zombie-face/detect') {
+        const body = await readJsonBody(req, 10 * 1024 * 1024);
+        const result = await detectFaces({
+          imageBase64: body.imageBase64,
+          mimeType: body.mimeType || 'image/png',
+          detectorImpl,
+        });
+        sendJson(res, result.statusCode || (result.ok ? 200 : 500), result);
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/zombie-face/generate') {
+        const body = await readJsonBody(req, 10 * 1024 * 1024);
+        const result = await generateZombieFace({
+          croppedFaceBase64: body.croppedFaceBase64 || body.imageBase64,
+          mimeType: body.mimeType || 'image/png',
+          processorImpl,
+        });
+        sendJson(res, result.statusCode || (result.ok ? 200 : 500), result);
         return;
       }
 
@@ -555,8 +597,8 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath }) {
   };
 }
 
-function createApp({ config, store, fetchImpl, catalogPath }) {
-  const handler = createRequestHandler({ config, store, fetchImpl, catalogPath });
+function createApp({ config, store, fetchImpl, catalogPath, detectorImpl, processorImpl }) {
+  const handler = createRequestHandler({ config, store, fetchImpl, catalogPath, detectorImpl, processorImpl });
   return http.createServer(handler);
 }
 

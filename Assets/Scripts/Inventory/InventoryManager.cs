@@ -77,6 +77,9 @@ public class InventoryManager : MonoBehaviour
 
     public void AddItem(PickupItem.ItemType itemType, int amount)
     {
+        if (amount <= 0)
+            return;
+
         switch (itemType)
         {
             case PickupItem.ItemType.Food:
@@ -132,19 +135,36 @@ public class InventoryManager : MonoBehaviour
         if (woodCount <= 0 || currentWoodDurability >= maxWoodDurability)
             return false;
 
-        if (woodCost > 0 && woodCount > woodCost)
+        if (woodCost > 0)
         {
-            woodCount -= woodCost;
+            if (woodCount < woodCost)
+                return false;
+
+            woodCount = Mathf.Max(0, woodCount - woodCost);
         }
 
-        currentWoodDurability = maxWoodDurability;
+        if (woodCount <= 0)
+        {
+            isWoodEquipped = false;
+            currentWoodDurability = 0;
+            if (woodHeldObject != null)
+                woodHeldObject.SetActive(false);
+        }
+        else
+        {
+            currentWoodDurability = maxWoodDurability;
+        }
+
         UpdateInventoryUI();
         return true;
     }
 
     void UseFood()
     {
-        if (foodCount <= 0 || survivalStats == null)
+        if (foodCount <= 0 || survivalStats == null || survivalStats.IsGameOver)
+            return;
+
+        if (survivalStats.CurrentHunger >= survivalStats.maxHunger - 0.01f)
             return;
 
         foodCount--;
@@ -162,7 +182,10 @@ public class InventoryManager : MonoBehaviour
 
     void UseBandage()
     {
-        if (bandageCount <= 0 || survivalStats == null)
+        if (bandageCount <= 0 || survivalStats == null || survivalStats.IsGameOver)
+            return;
+
+        if (survivalStats.CurrentHealth >= survivalStats.maxHealth - 0.01f)
             return;
 
         bandageCount--;
@@ -222,9 +245,9 @@ public class InventoryManager : MonoBehaviour
         UpdateInventoryUI();
     }
 
-    public void UseWoodDurability()
+    public void UseWoodDurability(bool allowWhenUnequipped = false)
     {
-        if (!isWoodEquipped || currentWoodDurability <= 0)
+        if ((!isWoodEquipped && !allowWhenUnequipped) || woodCount <= 0 || currentWoodDurability <= 0)
             return;
 
         currentWoodDurability--;
@@ -249,7 +272,7 @@ public class InventoryManager : MonoBehaviour
 
         isWoodEquipped = false;
 
-        woodCount--;
+        woodCount = Mathf.Max(0, woodCount - 1);
 
         if (woodHeldObject != null)
             woodHeldObject.SetActive(false);

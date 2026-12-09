@@ -18,6 +18,8 @@ public class ZombieHealth : MonoBehaviour
     private float currentHealth;
     private bool isDead = false;
 
+    public bool IsDead => isDead;
+
     private ProceduralZombieAnimator zombieAnimator;
     private ZombieAI zombieAI;
     private Camera playerCamera;
@@ -56,7 +58,7 @@ public class ZombieHealth : MonoBehaviour
 
     public void TakeDamage(float damage)
     {
-        if (isDead) return;
+        if (isDead || damage <= 0f) return;
 
         currentHealth -= damage;
         currentHealth = Mathf.Clamp(
@@ -132,6 +134,11 @@ public class ZombieHealth : MonoBehaviour
         if (healthBarCanvas != null)
         {
             healthBarCanvas.gameObject.SetActive(false);
+        }
+
+        foreach (Collider col in GetComponentsInChildren<Collider>(true))
+        {
+            col.enabled = false;
         }
 
         if (zombieAI != null)

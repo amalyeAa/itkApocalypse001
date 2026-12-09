@@ -186,6 +186,22 @@ public class InteractionSystem : MonoBehaviour
             if (distSqr > 0.001f && Vector3.Dot(playerCamera.transform.forward, toDoor.normalized) <= 0.25f)
                 continue;
 
+            if (Physics.Linecast(
+                playerCamera.transform.position,
+                closestPoint,
+                out RaycastHit blockHit,
+                interactionLayerMask,
+                QueryTriggerInteraction.Ignore))
+            {
+                if (blockHit.collider != null &&
+                    blockHit.collider != col &&
+                    !blockHit.collider.transform.IsChildOf(door.transform) &&
+                    blockHit.collider.transform.root != transform.root)
+                {
+                    continue;
+                }
+            }
+
             closestDistSqr = distSqr;
             closestDoor = door;
         }

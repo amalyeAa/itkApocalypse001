@@ -70,7 +70,10 @@ public class ShopAndPaymentManager : MonoBehaviour
     private bool isOverlayOpen = false;
     private bool openedFromGameOver = false;
     private bool isRequestInFlight = false;
+    private bool isSpendInFlight = false;
     private bool isBalanceSynced = false;
+    private PauseMenu pauseMenu;
+    private SurvivalGuideUI survivalGuideUI;
     private int currentCoinBalance = 0;
 
     private string activeOrderId = string.Empty;
@@ -85,6 +88,7 @@ public class ShopAndPaymentManager : MonoBehaviour
 
     public PaymentProcessor Processor => processor;
     public bool IsShopOpen => isOverlayOpen;
+    public bool IsSpendInFlight => isSpendInFlight;
     public int CurrentCoinBalance => currentCoinBalance;
     public bool IsBalanceSynced => isBalanceSynced;
 
@@ -122,6 +126,10 @@ public class ShopAndPaymentManager : MonoBehaviour
             gameOverManager = FindAnyObjectByType<GameOverManager>();
         if (evacuationEndingManager == null)
             evacuationEndingManager = FindAnyObjectByType<EvacuationEndingManager>();
+        if (pauseMenu == null)
+            pauseMenu = FindAnyObjectByType<PauseMenu>();
+        if (survivalGuideUI == null)
+            survivalGuideUI = FindAnyObjectByType<SurvivalGuideUI>();
 
         EnsureMidtransClient();
 
@@ -140,9 +148,14 @@ public class ShopAndPaymentManager : MonoBehaviour
         if (Input.GetKeyDown(toggleShopKey))
         {
             if (isOverlayOpen)
+            {
                 CloseShop();
-            else
+            }
+            else if ((pauseMenu == null || !pauseMenu.IsPaused) &&
+                     (survivalGuideUI == null || !survivalGuideUI.IsOpen))
+            {
                 OpenPurchaseShop(IsCurrentlyGameOver());
+            }
         }
     }
 
@@ -229,10 +242,16 @@ public class ShopAndPaymentManager : MonoBehaviour
     {
         StopMidtransPolling();
         isOverlayOpen = false;
-        isRequestInFlight = false;
         HideAllPanels();
 
-        if (!openedFromGameOver && !IsCurrentlyGameOver())
+        bool keepPaused =
+            openedFromGameOver ||
+            IsCurrentlyGameOver() ||
+            (pauseMenu != null && pauseMenu.IsPaused) ||
+            (survivalGuideUI != null && survivalGuideUI.IsOpen) ||
+            (evacuationEndingManager != null && evacuationEndingManager.IsEndingActive);
+
+        if (!keepPaused)
         {
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.Locked;
@@ -264,7 +283,6 @@ public class ShopAndPaymentManager : MonoBehaviour
             return;
         }
 
-        isRequestInFlight = false;
         isSpendingWoodMode = false;
         selectedCoinItem = item;
         pendingWoodOption = null;
@@ -387,7 +405,6 @@ public class ShopAndPaymentManager : MonoBehaviour
         }
 
         StopMidtransPolling();
-        isRequestInFlight = false;
         selectedPackage = pkg;
 
         pendingOrdersByPackage.TryGetValue(pkg.id, out string savedOrderId);
@@ -528,7 +545,6 @@ public class ShopAndPaymentManager : MonoBehaviour
     {
         string ongoingOrder = activeOrderId;
         StopMidtransPolling();
-        isRequestInFlight = false;
 
         if (topUpConfirmModal != null)
             topUpConfirmModal.SetActive(false);
@@ -621,6 +637,12 @@ public class ShopAndPaymentManager : MonoBehaviour
 
     private void SpendCoinItemInternal(string itemId, Action<bool, string> onDone)
     {
+        if (isSpendInFlight || isRequestInFlight)
+        {
+            onDone?.Invoke(false, "Transaksi Coin sedang diproses, harap tunggu...");
+            return;
+        }
+
         MidtransPaymentClient client = EnsureMidtransClient();
         if (client == null)
         {
@@ -628,11 +650,13 @@ public class ShopAndPaymentManager : MonoBehaviour
             return;
         }
 
+        isSpendInFlight = true;
         isRequestInFlight = true;
         string requestId = Guid.NewGuid().ToString("N");
 
         client.SpendCoins(client.PlayerId, itemId, requestId, (ok, res, errMsg) =>
         {
+            isSpendInFlight = false;
             isRequestInFlight = false;
 
             if (res != null && res.coinBalance >= 0)

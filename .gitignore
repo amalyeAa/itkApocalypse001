@@ -117,3 +117,4 @@ InitTestScene*.unity*
 .env
 PaymentBackend/.env
 PaymentBackend/data/
+PaymentBackend/node_modules/

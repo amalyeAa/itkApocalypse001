@@ -178,7 +178,7 @@ class TransactionStore {
       };
     }
 
-    if (existing.playerId && playerId && existing.playerId !== playerId) {
+    if (existing.playerId && (!playerId || existing.playerId !== playerId)) {
       return {
         ok: false,
         statusCode: 403,

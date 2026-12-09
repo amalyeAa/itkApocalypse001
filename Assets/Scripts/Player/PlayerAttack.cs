@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.EventSystems;
 using System.Collections;
 
 public class PlayerAttack : MonoBehaviour
@@ -38,6 +39,7 @@ public class PlayerAttack : MonoBehaviour
 
     private float nextAttackTime;
     private bool isAttacking;
+    private SurvivalStats survivalStats;
 
     void Start()
     {
@@ -46,6 +48,8 @@ public class PlayerAttack : MonoBehaviour
             inventoryManager =
                 FindAnyObjectByType<InventoryManager>();
         }
+
+        survivalStats = GetComponent<SurvivalStats>();
 
         if (weaponAudioSource == null)
         {
@@ -59,6 +63,12 @@ public class PlayerAttack : MonoBehaviour
     void Update()
     {
         if (Time.timeScale == 0f)
+            return;
+
+        if (survivalStats != null && survivalStats.IsGameOver)
+            return;
+
+        if (Cursor.visible && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             return;
 
         if (Input.GetMouseButtonDown(0))
@@ -123,6 +133,7 @@ public class PlayerAttack : MonoBehaviour
         float elapsed = 0f;
 
         bool hasHit = false;
+        bool hitLivingZombie = false;
 
         while (elapsed < halfDuration)
         {
@@ -147,7 +158,7 @@ public class PlayerAttack : MonoBehaviour
 
             if (!hasHit && progress >= impactPoint)
             {
-                PerformAttack(
+                hitLivingZombie = PerformAttack(
                     woodAttackRange,
                     woodDamage
                 );
@@ -187,8 +198,11 @@ public class PlayerAttack : MonoBehaviour
         woodTransform.localRotation = startRotation;
         woodTransform.localPosition = startPosition;
 
-        // Durability berkurang setelah satu ayunan selesai.
-        inventoryManager.UseWoodDurability();
+        // Durability berkurang hanya jika ayunan Wood mengenai zombie (tahan exploit unequip mid-swing).
+        if (hitLivingZombie)
+        {
+            inventoryManager.UseWoodDurability(allowWhenUnequipped: true);
+        }
 
         isAttacking = false;
     }
@@ -209,7 +223,7 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    void PerformAttack(float range, float damage)
+    bool PerformAttack(float range, float damage)
     {
         Ray ray = new Ray(
             playerCamera.transform.position,
@@ -226,7 +240,9 @@ public class PlayerAttack : MonoBehaviour
         if (Physics.Raycast(
             ray,
             out RaycastHit hit,
-            range))
+            range,
+            ~0,
+            QueryTriggerInteraction.Ignore))
         {
             Debug.Log(
                 "Serangan mengenai: " +
@@ -236,18 +252,21 @@ public class PlayerAttack : MonoBehaviour
             ZombieHealth zombie =
                 hit.collider.GetComponentInParent<ZombieHealth>();
 
-            if (zombie != null)
+            if (zombie != null && !zombie.IsDead)
             {
                 zombie.TakeDamage(damage);
 
                 Debug.Log(
                     "Zombie terkena damage: " + damage
                 );
+                return true;
             }
         }
         else
         {
             Debug.Log("Serangan tidak mengenai apa pun.");
         }
+
+        return false;
     }
 }

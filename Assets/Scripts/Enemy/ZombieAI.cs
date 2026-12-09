@@ -31,7 +31,15 @@ public class ZombieAI : MonoBehaviour
     public LayerMask detectionObstructionMask = ~0;
 
     [Header("Movement")]
-    public float moveSpeed = 2f;
+    public float moveSpeed = 3.2f;
+    public float chaseAcceleration = 26f;
+    public float patrolAcceleration = 10f;
+    public float chaseAngularSpeed = 480f;
+    public float patrolAngularSpeed = 200f;
+    public float chaseTurnSpeed = 11f;
+    public float chaseRepathInterval = 0.08f;
+    [Tooltip("Prediksi arah gerak player (detik) saat mengejar agar zombie responsif ketika player berbelok.")]
+    public float chaseLeadTime = 0.18f;
 
     [Header("Stage Difficulty")]
     [Range(1, 3)] public int stageLevel = 1;
@@ -39,7 +47,7 @@ public class ZombieAI : MonoBehaviour
 
     [Header("Patrol")]
     public bool enablePatrol = true;
-    public float patrolSpeed = 1.2f;
+    public float patrolSpeed = 1.45f;
     public float patrolRadius = 10f;
     public float patrolWaitMin = 1.5f;
     public float patrolWaitMax = 4.0f;
@@ -56,6 +64,9 @@ public class ZombieAI : MonoBehaviour
     [Header("Attack")]
     public float attackDamage = 10f;
     public float attackCooldown = 2f;
+    public float attackTurnSpeed = 13f;
+    [Tooltip("Hysteresis keluar mode Attack agar state tidak bergetar di batas attackRange.")]
+    public float attackExitBuffer = 0.35f;
 
     [Header("Zombie Audio")]
     public AudioSource zombieAudioSource;
@@ -89,6 +100,9 @@ public class ZombieAI : MonoBehaviour
 
     private Vector3 lastChaseDestination;
     private float nextChaseRepathTime = 0f;
+    private Vector3 lastTrackedPlayerPos;
+    private Vector3 estimatedPlayerVelocity;
+    private bool hasTrackedPlayerPos = false;
 
     private Vector3 lastStuckCheckPos;
     private float nextStuckCheckTime = 0f;
@@ -162,6 +176,15 @@ public class ZombieAI : MonoBehaviour
 
             agent.avoidancePriority = Random.Range(25, 75);
             agent.speed = enablePatrol ? patrolSpeed * patrolSpeedMultiplier : moveSpeed;
+            agent.acceleration = enablePatrol ? patrolAcceleration : chaseAcceleration;
+            agent.angularSpeed = enablePatrol ? patrolAngularSpeed : chaseAngularSpeed;
+            agent.autoBraking = enablePatrol;
+        }
+
+        if (player != null)
+        {
+            lastTrackedPlayerPos = player.position;
+            hasTrackedPlayerPos = true;
         }
 
         patrolOrigin = transform.position;
@@ -192,6 +215,18 @@ public class ZombieAI : MonoBehaviour
         if (!agent.enabled || !agent.isOnNavMesh)
             return;
 
+        // Estimasi kecepatan horizontal player untuk respons cepat saat player berubah arah
+        if (hasTrackedPlayerPos && Time.deltaTime > 0.0001f)
+        {
+            Vector3 instantVel = (player.position - lastTrackedPlayerPos) / Time.deltaTime;
+            instantVel.y = 0f;
+            if (instantVel.sqrMagnitude > 64f)
+                instantVel = instantVel.normalized * 8f;
+            estimatedPlayerVelocity = Vector3.Lerp(estimatedPlayerVelocity, instantVel, Mathf.Clamp01(Time.deltaTime * 12f));
+        }
+        lastTrackedPlayerPos = player.position;
+        hasTrackedPlayerPos = true;
+
         Vector3 delta = player.position - transform.position;
         float horizontalDistance = new Vector2(delta.x, delta.z).magnitude;
         float verticalDelta = Mathf.Abs(delta.y);
@@ -218,7 +253,7 @@ public class ZombieAI : MonoBehaviour
                 if (Time.time >= nextLosCheckTime || currentState == ZombieState.Attack)
                 {
                     cachedHasLineOfSight = HasLineOfSightToPlayer();
-                    nextLosCheckTime = Time.time + 0.15f;
+                    nextLosCheckTime = Time.time + 0.08f;
                 }
 
                 hasLineOfSight = cachedHasLineOfSight;
@@ -245,6 +280,7 @@ public class ZombieAI : MonoBehaviour
         if (hasValidDetection)
         {
             hasPatrolDestination = false;
+            patrolWaitTimer = 0f;
             stuckDuration = 0f;
             lastKnownPlayerPosition = player.position;
             searchTimer = Random.Range(searchDurationMin, searchDurationMax);
@@ -253,13 +289,19 @@ public class ZombieAI : MonoBehaviour
             {
                 wasChasing = true;
                 nextChaseRepathTime = 0f;
+                lastChaseDestination = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
                 TryPlayGrowl(forceImmediate: true);
             }
 
-            if (fullDistance > attackRange)
+            float effectiveAttackRange = currentState == ZombieState.Attack
+                ? attackRange + Mathf.Max(0f, attackExitBuffer)
+                : attackRange;
+
+            if (fullDistance > effectiveAttackRange ||
+                (requireLineOfSightToDetect && !cachedHasLineOfSight))
             {
                 currentState = ZombieState.Chase;
-                ChasePlayer();
+                ChasePlayer(horizontalDistance);
                 TryPlayGrowl(forceImmediate: false);
             }
             else
@@ -299,6 +341,9 @@ public class ZombieAI : MonoBehaviour
     {
         agent.stoppingDistance = patrolStoppingDistance;
         agent.speed = patrolSpeed * patrolSpeedMultiplier;
+        agent.acceleration = patrolAcceleration;
+        agent.angularSpeed = patrolAngularSpeed;
+        agent.autoBraking = true;
 
         if (hasPatrolDestination)
         {
@@ -474,7 +519,10 @@ public class ZombieAI : MonoBehaviour
         stuckDuration = 0f;
 
         agent.stoppingDistance = 0.6f;
-        agent.speed = Mathf.Lerp(patrolSpeed, moveSpeed, 0.55f);
+        agent.speed = Mathf.Lerp(patrolSpeed, moveSpeed, 0.65f);
+        agent.acceleration = Mathf.Lerp(patrolAcceleration, chaseAcceleration, 0.6f);
+        agent.angularSpeed = chaseAngularSpeed;
+        agent.autoBraking = true;
         agent.isStopped = false;
 
         Vector3 searchTarget = lastKnownPlayerPosition;
@@ -508,27 +556,51 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
-    void ChasePlayer()
+    void ChasePlayer(float horizontalDistance)
     {
         agent.stoppingDistance = chaseStoppingDistance;
         agent.speed = moveSpeed;
+        agent.acceleration = chaseAcceleration;
+        agent.angularSpeed = chaseAngularSpeed;
+        agent.autoBraking = false;
         agent.isStopped = false;
 
-        if (Time.time >= nextChaseRepathTime ||
-            (player.position - lastChaseDestination).sqrMagnitude > 0.25f)
+        Vector3 targetPoint = player.position;
+        if (chaseLeadTime > 0f && horizontalDistance > attackRange * 1.4f && estimatedPlayerVelocity.sqrMagnitude > 0.25f)
         {
-            agent.SetDestination(player.position);
-            lastChaseDestination = player.position;
-            nextChaseRepathTime = Time.time + 0.15f;
+            Vector3 leadOffset = Vector3.ClampMagnitude(estimatedPlayerVelocity * chaseLeadTime, 1.4f);
+            Vector3 predicted = player.position + leadOffset;
+            if (NavMesh.SamplePosition(predicted, out NavMeshHit leadHit, 1.0f, agent.areaMask) &&
+                Mathf.Abs(leadHit.position.y - player.position.y) <= maxDetectionVerticalDelta)
+            {
+                targetPoint = leadHit.position;
+            }
+        }
+
+        if (Time.time >= nextChaseRepathTime ||
+            (targetPoint - lastChaseDestination).sqrMagnitude > 0.12f)
+        {
+            agent.SetDestination(targetPoint);
+            lastChaseDestination = targetPoint;
+            nextChaseRepathTime = Time.time + Mathf.Max(0.04f, chaseRepathInterval);
+        }
+
+        Vector3 steerDir = agent.hasPath ? (agent.steeringTarget - transform.position) : (player.position - transform.position);
+        steerDir.y = 0f;
+        if (steerDir.sqrMagnitude > 0.02f)
+        {
+            Quaternion targetRot = Quaternion.LookRotation(steerDir.normalized);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * chaseTurnSpeed);
         }
     }
 
     void AttackPlayer()
     {
         agent.stoppingDistance = chaseStoppingDistance;
+        agent.autoBraking = true;
         agent.isStopped = true;
 
-        // Zombie menghadap ke arah Player.
+        // Zombie menghadap ke arah Player dengan cepat.
         Vector3 direction = player.position - transform.position;
         direction.y = 0f;
 
@@ -540,7 +612,7 @@ public class ZombieAI : MonoBehaviour
             transform.rotation = Quaternion.Slerp(
                 transform.rotation,
                 targetRotation,
-                Time.deltaTime * 5f
+                Time.deltaTime * attackTurnSpeed
             );
         }
 
@@ -576,12 +648,14 @@ public class ZombieAI : MonoBehaviour
             return false;
 
         Vector3 origin = transform.position + Vector3.up * 1.35f;
-        Vector3 target = player.position + Vector3.up * 1.35f;
+        Vector3 target = player.position + Vector3.up * 0.55f;
 
         if (Physics.Linecast(origin, target, out RaycastHit hit, detectionObstructionMask, QueryTriggerInteraction.Ignore))
         {
-            Transform hitRoot = hit.transform.root;
-            if (hitRoot != player.root && hitRoot != transform.root)
+            if (hit.transform != player &&
+                !hit.transform.IsChildOf(player) &&
+                hit.transform != transform &&
+                !hit.transform.IsChildOf(transform))
             {
                 return false;
             }
@@ -620,27 +694,27 @@ public class ZombieAI : MonoBehaviour
         switch (stageLevel)
         {
             case 1:
-                moveSpeed = 2.0f;
-                patrolSpeed = 1.2f;
+                moveSpeed = 3.2f;
+                patrolSpeed = 1.45f;
                 attackDamage = 10f;
                 attackCooldown = 2.0f;
-                detectionRange = 8.5f;
-                break;
-
-            case 2:
-                moveSpeed = 2.4f;
-                patrolSpeed = 1.45f;
-                attackDamage = 14f;
-                attackCooldown = 1.75f;
                 detectionRange = 9.5f;
                 break;
 
+            case 2:
+                moveSpeed = 3.65f;
+                patrolSpeed = 1.65f;
+                attackDamage = 14f;
+                attackCooldown = 1.75f;
+                detectionRange = 10.5f;
+                break;
+
             case 3:
-                moveSpeed = 2.85f;
-                patrolSpeed = 1.7f;
+                moveSpeed = 4.15f;
+                patrolSpeed = 1.9f;
                 attackDamage = 18f;
                 attackCooldown = 1.5f;
-                detectionRange = 11.0f;
+                detectionRange = 12.0f;
                 break;
         }
 

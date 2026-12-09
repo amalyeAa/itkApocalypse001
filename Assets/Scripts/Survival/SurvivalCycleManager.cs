@@ -1,6 +1,7 @@
 
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class SurvivalCycleManager : MonoBehaviour
@@ -50,6 +51,12 @@ public class SurvivalCycleManager : MonoBehaviour
     };
 
     public bool requireBothDaysAndKills = true;
+
+    [Header("Stage Clear Mode")]
+    public bool useKillTargetOnly = true;
+
+    private GameObject runtimeCompletionBanner;
+    private TMP_Text runtimeCompletionBannerText;
 
     private int currentBuildingIndex = 0;
     private int currentDay = 1;
@@ -113,13 +120,14 @@ public class SurvivalCycleManager : MonoBehaviour
 
         elapsedTime += Time.deltaTime;
 
-        float dayProgress = elapsedTime / secondsPerDay;
+        float safeSecondsPerDay = Mathf.Max(1f, secondsPerDay);
+        float dayProgress = elapsedTime / safeSecondsPerDay;
 
         currentHour = (startingHour + dayProgress * 24f) % 24f;
 
-        while (elapsedTime >= secondsPerDay)
+        while (elapsedTime >= safeSecondsPerDay)
         {
-            elapsedTime -= secondsPerDay;
+            elapsedTime -= safeSecondsPerDay;
             CompleteOneDay();
         }
 
@@ -158,7 +166,7 @@ public class SurvivalCycleManager : MonoBehaviour
         if (gameCompleted || canAdvance)
             return;
 
-        bool targetMet = requireBothDaysAndKills
+        bool targetMet = (!useKillTargetOnly && requireBothDaysAndKills)
             ? (HasMetDayTarget && HasMetKillTarget)
             : HasMetKillTarget;
 
@@ -203,18 +211,17 @@ public class SurvivalCycleManager : MonoBehaviour
 
         if (survivalProgressText != null)
         {
-            string baseProgress =
-                "Stage " + CurrentStageNumber +
-                " (" + CurrentBuildingName + ")" +
-                " - Survived: " +
-                daysSurvivedInBuilding +
-                "/" +
-                CurrentRequiredDays +
-                " Days";
+            string baseProgress = useKillTargetOnly
+                ? $"Stage {CurrentStageNumber} ({CurrentBuildingName})"
+                : $"Stage {CurrentStageNumber} ({CurrentBuildingName}) - Survived: {daysSurvivedInBuilding}/{CurrentRequiredDays} Days";
+
+            string statusSuffix = (canAdvance && !gameCompleted)
+                ? "\n[STAGE CLEAR - Menuju Pintu Keluar!]"
+                : string.Empty;
 
             survivalProgressText.text = zombieKillProgressText == null
-                ? baseProgress + "\n" + killProgressLabel
-                : baseProgress;
+                ? baseProgress + "\n" + killProgressLabel + statusSuffix
+                : baseProgress + statusSuffix;
         }
     }
 
@@ -245,33 +252,95 @@ public class SurvivalCycleManager : MonoBehaviour
             Mathf.Lerp(0.25f, 1f, daylight);
     }
 
-    void ShowCompletionMessage()
+    void EnsureRuntimeCompletionBanner()
     {
-        if (completionPanel != null)
+        if (runtimeCompletionBanner != null)
+            return;
+
+        Canvas hostCanvas = null;
+        GameObject sc = GameObject.Find("SurvivalCanvas");
+        if (sc != null)
+            hostCanvas = sc.GetComponent<Canvas>();
+
+        if (hostCanvas == null)
         {
-            completionPanel.SetActive(true);
+            GameObject canvasObj = new GameObject("StageClearBannerCanvas", typeof(Canvas), typeof(CanvasScaler));
+            hostCanvas = canvasObj.GetComponent<Canvas>();
+            hostCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            hostCanvas.sortingOrder = 25;
+            CanvasScaler scaler = canvasObj.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
         }
 
-        if (completionText != null)
-        {
-            bool isFinalStage = buildingNames != null && currentBuildingIndex >= buildingNames.Length - 1;
-            if (isFinalStage)
-            {
-                completionText.text =
-                    $"SELAMAT! STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR!\n" +
-                    $"Seluruh stage berhasil diselesaikan! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
-                    "Menuju akses evakuasi!";
-            }
-            else
-            {
-                string nextBuilding = (buildingNames != null && currentBuildingIndex + 1 < buildingNames.Length)
-                    ? buildingNames[currentBuildingIndex + 1]
-                    : "Gedung Berikutnya";
+        runtimeCompletionBanner = new GameObject("RuntimeStageClearBanner", typeof(RectTransform), typeof(Image), typeof(Outline));
+        runtimeCompletionBanner.transform.SetParent(hostCanvas.transform, false);
 
-                completionText.text =
-                    $"STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
-                    $"Akses ke Stage {CurrentStageNumber + 1} ({nextBuilding}) sudah terbuka!";
-            }
+        RectTransform rect = runtimeCompletionBanner.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = new Vector2(0f, -24f);
+        rect.sizeDelta = new Vector2(680f, 84f);
+
+        Image bg = runtimeCompletionBanner.GetComponent<Image>();
+        bg.color = new Color(0.55f, 0.08f, 0.08f, 0.94f);
+        bg.raycastTarget = false;
+
+        Outline outline = runtimeCompletionBanner.GetComponent<Outline>();
+        outline.effectColor = new Color(0.97f, 0.96f, 0.96f, 0.92f);
+        outline.effectDistance = new Vector2(2f, -2f);
+
+        GameObject txtObj = new GameObject("BannerText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        txtObj.transform.SetParent(runtimeCompletionBanner.transform, false);
+        RectTransform txtRect = txtObj.GetComponent<RectTransform>();
+        txtRect.anchorMin = Vector2.zero;
+        txtRect.anchorMax = Vector2.one;
+        txtRect.offsetMin = new Vector2(16f, 8f);
+        txtRect.offsetMax = new Vector2(-16f, -8f);
+
+        runtimeCompletionBannerText = txtObj.GetComponent<TextMeshProUGUI>();
+        runtimeCompletionBannerText.fontSize = 21f;
+        runtimeCompletionBannerText.fontStyle = FontStyles.Bold;
+        runtimeCompletionBannerText.color = Color.white;
+        runtimeCompletionBannerText.alignment = TextAlignmentOptions.Center;
+        runtimeCompletionBannerText.raycastTarget = false;
+    }
+
+    void ShowCompletionMessage()
+    {
+        bool isFinalStage = buildingNames != null && currentBuildingIndex >= buildingNames.Length - 1;
+        string msg;
+        if (isFinalStage)
+        {
+            msg =
+                $"SELAMAT! STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR!\n" +
+                $"Seluruh stage berhasil diselesaikan! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
+                "Menuju akses evakuasi!";
+        }
+        else
+        {
+            string nextBuilding = (buildingNames != null && currentBuildingIndex + 1 < buildingNames.Length)
+                ? buildingNames[currentBuildingIndex + 1]
+                : "Gedung Berikutnya";
+
+            msg =
+                $"STAGE {CurrentStageNumber} ({CurrentBuildingName}) CLEAR! ({zombiesKilledInBuilding}/{CurrentRequiredKills} Zombie Eliminated)\n" +
+                $"Akses ke Stage {CurrentStageNumber + 1} ({nextBuilding}) sudah terbuka!";
+        }
+
+        if (completionPanel != null && completionText != null)
+        {
+            completionPanel.SetActive(true);
+            completionText.text = msg;
+        }
+        else
+        {
+            EnsureRuntimeCompletionBanner();
+            if (runtimeCompletionBanner != null)
+                runtimeCompletionBanner.SetActive(true);
+            if (runtimeCompletionBannerText != null)
+                runtimeCompletionBannerText.text = msg;
         }
     }
 
@@ -283,6 +352,11 @@ public class SurvivalCycleManager : MonoBehaviour
         if (completionPanel != null)
         {
             completionPanel.SetActive(false);
+        }
+
+        if (runtimeCompletionBanner != null)
+        {
+            runtimeCompletionBanner.SetActive(false);
         }
 
         if (currentBuildingIndex >=

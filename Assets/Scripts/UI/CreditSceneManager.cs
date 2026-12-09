@@ -52,7 +52,7 @@ public class CreditSceneManager : MonoBehaviour
 
     void Update()
     {
-        // Gerakkan partikel abu halus agar latar tema survival terasa hidup dan sinematik
+ 
         float dt = Time.unscaledDeltaTime;
         for (int i = 0; i < ashSpecks.Count; i++)
         {
@@ -121,13 +121,13 @@ public class CreditSceneManager : MonoBehaviour
 
         canvasObj.AddComponent<GraphicRaycaster>();
 
-        // 1. Background gelap tema zombie survival (#09080A)
+
         GameObject bgObj = CreateFullScreenObject("Background", canvasObj.transform);
         Image bgImg = bgObj.AddComponent<Image>();
         bgImg.color = new Color(0.035f, 0.031f, 0.039f, 1f);
         bgImg.raycastTarget = false;
 
-        // Subtle crimson bottom ambient glow
+
         GameObject glowObj = new GameObject("BottomCrimsonGlow", typeof(RectTransform), typeof(RawImage));
         glowObj.transform.SetParent(canvasObj.transform, false);
         RectTransform glowRect = glowObj.GetComponent<RectTransform>();
@@ -141,10 +141,10 @@ public class CreditSceneManager : MonoBehaviour
         glowRaw.texture = CreateVerticalGradientTexture(new Color(0.28f, 0.03f, 0.03f, 0.34f), new Color(0.28f, 0.03f, 0.03f, 0f));
         glowRaw.raycastTarget = false;
 
-        // Subtle drifting ash particles di background
+
         CreateAshSpecks(canvasObj.transform, 28);
 
-        // 2. Scroll Container (anchored at canvas center horizontally)
+
         GameObject scrollObj = new GameObject("CreditsScrollContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         scrollObj.transform.SetParent(canvasObj.transform, false);
         scrollContainerRect = scrollObj.GetComponent<RectTransform>();
@@ -166,7 +166,7 @@ public class CreditSceneManager : MonoBehaviour
         csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        // Warna tema
+      
         Color titleColor = new Color(0.96f, 0.94f, 0.92f, 1f);
         Color headerColor = new Color(0.84f, 0.22f, 0.22f, 1f);
         Color subHeaderColor = new Color(0.76f, 0.74f, 0.74f, 1f);
@@ -174,14 +174,14 @@ public class CreditSceneManager : MonoBehaviour
         Color noteColor = new Color(0.72f, 0.71f, 0.73f, 1f);
         Color thankYouColor = new Color(0.98f, 0.90f, 0.88f, 1f);
 
-        // === ISI CREDIT HARUS PERSIS SESUAI KETENTUAN ===
+       
         AddCreditLine(scrollContainerRect, "CREDITS", 62f, FontStyles.Bold, titleColor, characterSpacing: 12f, bottomGap: 20f);
         AddDividerLine(scrollContainerRect, 320f, 3f, new Color(0.72f, 0.14f, 0.14f, 0.95f), bottomGap: 78f);
 
         AddCreditLine(scrollContainerRect, "GAME DESIGN & DEVELOPMENT", 26f, FontStyles.Bold, headerColor, characterSpacing: 4f, bottomGap: 14f);
         AddCreditLine(scrollContainerRect, "Amalia Rahmanda", 40f, FontStyles.Bold, nameColor, characterSpacing: 1.5f, bottomGap: 76f);
 
-        AddCreditLine(scrollContainerRect, "ENVIRONMENT & BUILDING ASSETS", 26f, FontStyles.Bold, headerColor, characterSpacing: 4f, bottomGap: 14f);
+        AddCreditLine(scrollContainerRect, "BUILDING ASSETS", 26f, FontStyles.Bold, headerColor, characterSpacing: 4f, bottomGap: 14f);
         AddCreditLine(scrollContainerRect, "Junnior Marcellino Polla", 40f, FontStyles.Bold, nameColor, characterSpacing: 1.5f, bottomGap: 8f);
         AddCreditLine(scrollContainerRect, "(Informatics Student '23)", 28f, FontStyles.Normal, noteColor, characterSpacing: 1f, bottomGap: 76f);
 
@@ -200,11 +200,11 @@ public class CreditSceneManager : MonoBehaviour
         AddDividerLine(scrollContainerRect, 240f, 2f, new Color(0.72f, 0.14f, 0.14f, 0.7f), bottomGap: 48f);
         thankYouBlockRect = AddCreditLine(scrollContainerRect, "THANKIIIEES FOR PLAYING!", 52f, FontStyles.Bold, thankYouColor, characterSpacing: 5f, bottomGap: 60f);
 
-        // 3. Soft vertical gradient edge masks (top & bottom) agar teks muncul & hilang secara halus
+        
         CreateEdgeMask("TopEdgeFade", canvasObj.transform, isTop: true, height: 170f);
         CreateEdgeMask("BottomEdgeFade", canvasObj.transform, isTop: false, height: 170f);
 
-        // 4. Full-screen black fade curtain
+      
         GameObject curtainObj = CreateFullScreenObject("FadeCurtain", canvasObj.transform);
         Image curtainImg = curtainObj.AddComponent<Image>();
         curtainImg.color = Color.black;
@@ -215,11 +215,11 @@ public class CreditSceneManager : MonoBehaviour
         fadeCurtainGroup.blocksRaycasts = false;
         fadeCurtainGroup.interactable = false;
 
-        // Paksa rebuild layout agar ukuran scrollContainerRect & posisi thankYouBlockRect akurat
+        
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(scrollContainerRect);
 
-        // Mulai sedikit di bawah layar agar CREDITS masuk halus dari bawah ke atas
+        
         scrollContainerRect.anchoredPosition = new Vector2(0f, -540f);
     }
 

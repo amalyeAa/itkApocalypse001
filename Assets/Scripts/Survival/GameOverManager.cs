@@ -94,6 +94,9 @@ public class GameOverManager : MonoBehaviour
             return;
         }
 
+        if (shopAndPaymentManager.IsSpendInFlight)
+            return;
+
         int cost = shopAndPaymentManager.ReviveCoinCost;
         if (shopAndPaymentManager.CurrentCoinBalance < cost)
         {
@@ -104,14 +107,19 @@ public class GameOverManager : MonoBehaviour
             return;
         }
 
+        if (reviveWithMidtransButton != null)
+            reviveWithMidtransButton.interactable = false;
+
         if (reviveStatusText != null)
             reviveStatusText.text = $"Memproses Revive ({cost} Coin) di backend...";
 
         shopAndPaymentManager.TryReviveWithCoinDirect((ok, msg) =>
         {
-            if (!ok && reviveStatusText != null)
+            if (!ok)
             {
-                reviveStatusText.text = msg;
+                if (reviveStatusText != null)
+                    reviveStatusText.text = msg;
+                RefreshReviveUI();
             }
         });
     }

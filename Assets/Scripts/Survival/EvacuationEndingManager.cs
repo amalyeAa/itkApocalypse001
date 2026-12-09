@@ -290,6 +290,13 @@ public class EvacuationEndingManager : MonoBehaviour
         if (mainCamera == null)
             mainCamera = Camera.main;
 
+        if (playerObj != null)
+        {
+            // Matikan PlayerDamageFeedback SEBELUM melepas parent kamera agar ResetCameraShake() tidak menggeser world pos kamera.
+            PlayerDamageFeedback pdf = playerObj.GetComponent<PlayerDamageFeedback>();
+            if (pdf != null) pdf.enabled = false;
+        }
+
         if (mainCamera != null)
         {
             mainCamera.transform.SetParent(null, true);
@@ -329,9 +336,6 @@ public class EvacuationEndingManager : MonoBehaviour
 
             FallDamage fd = playerObj.GetComponent<FallDamage>();
             if (fd != null) fd.enabled = false;
-
-            PlayerDamageFeedback pdf = playerObj.GetComponent<PlayerDamageFeedback>();
-            if (pdf != null) pdf.enabled = false;
 
             CharacterController cc = playerObj.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
@@ -393,10 +397,20 @@ public class EvacuationEndingManager : MonoBehaviour
         }
 
         ShopAndPaymentManager shop = FindAnyObjectByType<ShopAndPaymentManager>();
-        if (shop != null) shop.enabled = false;
+        if (shop != null)
+        {
+            if (shop.IsShopOpen)
+                shop.CloseShop();
+            shop.enabled = false;
+        }
 
         SurvivalGuideUI guide = FindAnyObjectByType<SurvivalGuideUI>();
-        if (guide != null) guide.enabled = false;
+        if (guide != null)
+        {
+            if (guide.IsOpen)
+                guide.CloseGuide();
+            guide.enabled = false;
+        }
 
         GameObject interactionTextObj = GameObject.Find("InteractionText");
         if (interactionTextObj != null) interactionTextObj.SetActive(false);
@@ -480,8 +494,40 @@ public class EvacuationEndingManager : MonoBehaviour
             bottomLetterboxBar.anchoredPosition = new Vector2(0f, -(1f - clamped) * fullHeight);
     }
 
+    private GameObject FindEvacuationVehicleRigInScene()
+    {
+        foreach (GameObject rootObj in gameObject.scene.GetRootGameObjects())
+        {
+            if (rootObj == null) continue;
+            foreach (Transform t in rootObj.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "EvacuationVehicleRig")
+                    return t.gameObject;
+            }
+        }
+
+        foreach (GameObject rootObj in gameObject.scene.GetRootGameObjects())
+        {
+            if (rootObj == null) continue;
+            foreach (Transform t in rootObj.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "ITK_Evacuation_Van")
+                    return (t.parent != null && t.parent.name == "EvacuationVehicleRig")
+                        ? t.parent.gameObject
+                        : t.gameObject;
+            }
+        }
+
+        return null;
+    }
+
     private void PrepareEvacuationVehicle()
     {
+        if (evacuationVehicleRig == null)
+        {
+            evacuationVehicleRig = FindEvacuationVehicleRigInScene();
+        }
+
         if (evacuationVehicleRig == null && evacuationVehiclePrefab != null)
         {
             evacuationVehicleRig = new GameObject("EvacuationVehicleRig");

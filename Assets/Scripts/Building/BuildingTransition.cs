@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -32,6 +33,7 @@ public class BuildingTransition : MonoBehaviour
     private bool transitionUnlocked = false;
     private bool isTransitioning = false;
     private bool isShowingText = false;
+    private readonly List<GameObject> resolvedExtraBlockers = new List<GameObject>();
 
     void Start()
     {
@@ -41,13 +43,37 @@ public class BuildingTransition : MonoBehaviour
         if (exitBlocker != null)
             exitBlocker.SetActive(true);
 
+        resolvedExtraBlockers.Clear();
         if (extraExitBlockers != null)
         {
             foreach (GameObject blocker in extraExitBlockers)
             {
-                if (blocker != null)
-                    blocker.SetActive(true);
+                if (blocker != null && !resolvedExtraBlockers.Contains(blocker))
+                    resolvedExtraBlockers.Add(blocker);
             }
+        }
+
+        // Otomatis deteksi ExitBlocker sekunder bernama ExitBlocker_X_1 dst. tanpa mengubah scene
+        if (exitBlocker != null && exitBlocker.transform.parent != null)
+        {
+            string prefix = exitBlocker.name + "_";
+            Transform parent = exitBlocker.transform.parent;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                GameObject sibling = parent.GetChild(i).gameObject;
+                if (sibling != exitBlocker &&
+                    sibling.name.StartsWith(prefix, System.StringComparison.Ordinal) &&
+                    !resolvedExtraBlockers.Contains(sibling))
+                {
+                    resolvedExtraBlockers.Add(sibling);
+                }
+            }
+        }
+
+        foreach (GameObject blocker in resolvedExtraBlockers)
+        {
+            if (blocker != null)
+                blocker.SetActive(true);
         }
 
         if (transitionFadeCanvas != null)
@@ -74,10 +100,10 @@ public class BuildingTransition : MonoBehaviour
 
     void Update()
     {
-        if (survivalManager == null || isTransitioning)
+        if (Time.timeScale == 0f || survivalManager == null || isTransitioning)
             return;
 
-        // Buka jalan keluar setelah syarat hari terpenuhi.
+        // Buka jalan keluar setelah syarat stage terpenuhi.
         if (!transitionUnlocked &&
             survivalManager.CurrentBuildingIndex == buildingIndexToComplete &&
             survivalManager.CanAdvance)
@@ -87,13 +113,10 @@ public class BuildingTransition : MonoBehaviour
             if (exitBlocker != null)
                 exitBlocker.SetActive(false);
 
-            if (extraExitBlockers != null)
+            foreach (GameObject blocker in resolvedExtraBlockers)
             {
-                foreach (GameObject blocker in extraExitBlockers)
-                {
-                    if (blocker != null)
-                        blocker.SetActive(false);
-                }
+                if (blocker != null)
+                    blocker.SetActive(false);
             }
 
             Debug.Log($"[BuildingTransition] Jalan keluar Gedung index {buildingIndexToComplete} terbuka!");
@@ -137,7 +160,9 @@ public class BuildingTransition : MonoBehaviour
 
         if (isFinalEvacuation)
         {
-            survivalManager.AdvanceToNextBuilding();
+            bool finalAdvanced = survivalManager.AdvanceToNextBuilding();
+            if (!finalAdvanced && playerMovement != null)
+                playerMovement.enabled = true;
             isTransitioning = false;
             yield break;
         }
@@ -166,11 +191,11 @@ public class BuildingTransition : MonoBehaviour
             yield return FadeCanvas(0f, 1f, transitionDuration * 0.4f);
         }
 
-        TeleportPlayerToNextBuilding();
         bool advanced = survivalManager.AdvanceToNextBuilding();
 
         if (advanced)
         {
+            TeleportPlayerToNextBuilding();
             Debug.Log("Berhasil melanjutkan ke gedung berikutnya!");
         }
 
@@ -203,6 +228,10 @@ public class BuildingTransition : MonoBehaviour
 
         if (controller != null)
             controller.enabled = true;
+
+        FallDamage fallDamage = playerTransform.GetComponent<FallDamage>();
+        if (fallDamage != null)
+            fallDamage.ResetFallState();
     }
 
     private IEnumerator FadeCanvas(float from, float to, float duration)

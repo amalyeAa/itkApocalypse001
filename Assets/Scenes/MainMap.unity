@@ -443,7 +443,7 @@ Transform:
   m_GameObject: {fileID: 2826236}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.14345264, z: -0, w: 0.98965716}
-  m_LocalPosition: {x: -164.89272, y: 7.496859, z: 107.17763}
+  m_LocalPosition: {x: -164.591, y: 7.485, z: 107.17763}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -722,6 +722,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -738,6 +745,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -881,6 +890,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -897,6 +913,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -924,6 +942,76 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!1 &7578827
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7578828}
+  - component: {fileID: 7578830}
+  - component: {fileID: 7578829}
+  m_Layer: 0
+  m_Name: Wood_S1_GedungE_14
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7578828
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578827}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.12278779, y: 0.12278779, z: 0.6963643, w: 0.6963643}
+  m_LocalPosition: {x: -61.326, y: 0.466, z: -67.166}
+  m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 27786430}
+  m_Father: {fileID: 1285776916}
+  m_LocalEulerAnglesHint: {x: 0, y: 20, z: 90}
+--- !u!114 &7578829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04109683e4defa04aa12e979e407493c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  itemName: Wood
+  itemType: 4
+  amount: 1
+--- !u!65 &7578830
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578827}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.31473795, y: 1.4164094, z: 0.37251008}
+  m_Center: {x: -0.13478597, y: -0.09856972, z: 0.08561374}
 --- !u!1 &8080279
 GameObject:
   m_ObjectHideFlags: 0
@@ -1561,6 +1649,97 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 24523267}
   m_Mesh: {fileID: -2432090755550338912, guid: 385a579ab715859428ba7c226b761fbf, type: 3}
+--- !u!1 &27786429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 27786430}
+  - component: {fileID: 27786432}
+  - component: {fileID: 27786431}
+  m_Layer: 0
+  m_Name: default
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &27786430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27786429}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7578828}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &27786431
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27786429}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -8067726398312463513, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  - {fileID: -8896051167825165466, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &27786432
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27786429}
+  m_Mesh: {fileID: -2432090755550338912, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
 --- !u!1 &28654726
 GameObject:
   m_ObjectHideFlags: 0
@@ -2970,6 +3149,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -2986,6 +3172,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -3129,6 +3317,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -3145,6 +3340,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -4277,6 +4474,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -4293,6 +4497,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -4836,6 +5042,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -4852,6 +5065,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -4879,6 +5094,76 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!1 &94956648
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 94956649}
+  - component: {fileID: 94956651}
+  - component: {fileID: 94956650}
+  m_Layer: 0
+  m_Name: Bandage_S1_GedungE_11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &94956649
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94956648}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9998418, z: -0, w: 0.017787667}
+  m_LocalPosition: {x: -60.625, y: 7.915, z: -84.094}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 408962644}
+  m_Father: {fileID: 963987899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &94956650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94956648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04109683e4defa04aa12e979e407493c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  itemName: PackBandage
+  itemType: 1
+  amount: 1
+--- !u!65 &94956651
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94956648}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.4190445, y: 0.3880993, z: 0.2873459}
+  m_Center: {x: -0.0655632, y: -0.015209295, z: 0.20624542}
 --- !u!1 &99170849
 GameObject:
   m_ObjectHideFlags: 0
@@ -5017,7 +5302,7 @@ Transform:
   m_GameObject: {fileID: 103252461}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.82892, z: -0, w: -0.5593671}
-  m_LocalPosition: {x: -78.35477, y: 7.493109, z: -67.49849}
+  m_LocalPosition: {x: -78.35477, y: 7.899, z: -67.094}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6101,14 +6386,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 125972264}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5622565, y: 0.5622565, z: 0.42879793, w: 0.42879793}
-  m_LocalPosition: {x: -61.397, y: 0.466, z: -68.16681}
+  m_LocalRotation: {x: 0.40557975, y: 0.40557975, z: 0.579228, w: 0.579228}
+  m_LocalPosition: {x: -61.149, y: 0.466, z: -68.16681}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1976720540}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 105.339, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 70, z: 90}
 --- !u!114 &125972266
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6624,6 +6909,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -6640,6 +6932,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -8215,7 +8509,7 @@ Transform:
   m_GameObject: {fileID: 180671678}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.44956774, z: -0, w: -0.8932463}
-  m_LocalPosition: {x: -61.19075, y: 0.84080356, z: -86.37502}
+  m_LocalPosition: {x: -61.19075, y: 0.499, z: -86.746}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13615,6 +13909,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 5c6235c31fa5ebb4985bae54b7639e7c, type: 2}
+    - target: {fileID: 5079355286189764303, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5091882470212394830, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -14498,7 +14796,7 @@ PrefabInstance:
     - target: {fileID: 8224724010073594329, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 82be090f6f462114292b48f48aa240e2, type: 2}
+      objectReference: {fileID: 2100000, guid: e8430e0e6070b7f42aa71136bd2300af, type: 2}
     - target: {fileID: 8238463439001063962, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -15092,6 +15390,104 @@ MonoBehaviour:
   doorOpenClip: {fileID: 0}
   doorCloseClip: {fileID: 0}
   doorVolume: 0.85
+--- !u!1 &209096672
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 209096673}
+  - component: {fileID: 209096675}
+  - component: {fileID: 209096674}
+  m_Layer: 0
+  m_Name: default_6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &209096673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209096672}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -23.54, y: 0, z: -40.36}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 827039633}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!23 &209096674
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209096672}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -8761910824519130491, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -5292696250034526990, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -1996283863619822485, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 3966892758777357021, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 8656377149174962279, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 6844676777322478897, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 3986188387995331715, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -2649854269880713962, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 8155893236580175521, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &209096675
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209096672}
+  m_Mesh: {fileID: -2432090755550338912, guid: fa703c284987fda48a06413d6da862d4, type: 3}
 --- !u!1 &214045480
 GameObject:
   m_ObjectHideFlags: 0
@@ -16436,7 +16832,7 @@ Transform:
   m_GameObject: {fileID: 254587369}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 12.98, y: 0, z: -81.86}
+  m_LocalPosition: {x: 20.3, y: 0, z: -3.51}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16932,6 +17328,7 @@ Transform:
   - {fileID: 235866021}
   - {fileID: 1847604589}
   - {fileID: 629958110}
+  - {fileID: 332307548}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &267195694
@@ -18152,6 +18549,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -18168,6 +18572,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -18462,6 +18868,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -18478,6 +18891,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -19259,6 +19674,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -19275,6 +19697,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -19644,6 +20068,127 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 332001535}
   m_CullTransparentMesh: 1
+--- !u!1001 &332307547
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 267095883}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9.342
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.402
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -24.74
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9540337
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.04048824
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.15110414
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.2556326
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      propertyPath: m_Name
+      value: Wooden_Plank_Weapon_1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 332307551}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 332307550}
+  m_SourcePrefab: {fileID: 100100000, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+--- !u!4 &332307548 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  m_PrefabInstance: {fileID: 332307547}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &332307549 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  m_PrefabInstance: {fileID: 332307547}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &332307550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332307549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04109683e4defa04aa12e979e407493c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  itemName: Wood
+  itemType: 4
+  amount: 1
+--- !u!65 &332307551
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 332307549}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.31473795, y: 1.4164094, z: 0.37251008}
+  m_Center: {x: -0.13478597, y: -0.09856972, z: 0.08561374}
 --- !u!1 &333466251 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
@@ -20120,6 +20665,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -20136,6 +20688,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -21967,7 +22521,7 @@ Transform:
   m_GameObject: {fileID: 391640439}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.12728502, z: -0, w: 0.9918662}
-  m_LocalPosition: {x: -107.21042, y: 8.554442, z: 11.561827}
+  m_LocalPosition: {x: -107.57, y: 7.887, z: 12.603}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22456,6 +23010,109 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 401049484}
   m_CullTransparentMesh: 1
+--- !u!1001 &401781268
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 687930569}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 18.92
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.121
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_Name
+      value: layout_chairdesk1_23
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 401781271}
+  m_SourcePrefab: {fileID: 100100000, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+--- !u!4 &401781269 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+  m_PrefabInstance: {fileID: 401781268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &401781270 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+  m_PrefabInstance: {fileID: 401781268}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &401781271
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401781270}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.2352176, y: 2.0935676, z: 4.2026525}
+  m_Center: {x: -0.16564037, y: 0.5467839, z: 1.6013262}
 --- !u!1 &403056695
 GameObject:
   m_ObjectHideFlags: 0
@@ -22582,6 +23239,97 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &408962643
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 408962644}
+  - component: {fileID: 408962646}
+  - component: {fileID: 408962645}
+  m_Layer: 0
+  m_Name: default
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &408962644
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408962643}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.307, y: 0, z: 0.011}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 94956649}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &408962645
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408962643}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 1833962966487689997, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
+  - {fileID: 7211448773848044386, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &408962646
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408962643}
+  m_Mesh: {fileID: -2432090755550338912, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
 --- !u!1 &410214790
 GameObject:
   m_ObjectHideFlags: 0
@@ -22846,6 +23594,7 @@ Transform:
   - {fileID: 390441226}
   - {fileID: 200363664}
   - {fileID: 1164692529}
+  - {fileID: 1469494281}
   - {fileID: 135140013}
   - {fileID: 1777210087}
   - {fileID: 1574233769}
@@ -23659,14 +24408,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 436638932}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -89.677, y: 8.054, z: 17.028}
+  m_LocalRotation: {x: 0.18301274, y: 0.18301274, z: 0.6830127, w: 0.6830127}
+  m_LocalPosition: {x: -89.745, y: 8.054, z: 17.403}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8080280}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 30, z: 90}
 --- !u!114 &436638934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23730,7 +24479,7 @@ Transform:
   m_GameObject: {fileID: 446342748}
   serializedVersion: 2
   m_LocalRotation: {x: 0.28569394, y: 0.28569394, z: 0.6468222, w: 0.6468222}
-  m_LocalPosition: {x: -88.630165, y: 0.083, z: 6.874}
+  m_LocalPosition: {x: -88.124, y: 0.046, z: 6.874}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -23911,7 +24660,7 @@ Transform:
   m_GameObject: {fileID: 452137030}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.63560003, z: -0, w: 0.77201855}
-  m_LocalPosition: {x: -89.970345, y: 0.04269162, z: 18.369781}
+  m_LocalPosition: {x: -89.888, y: 0.436, z: 18.369781}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -25362,6 +26111,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -25378,6 +26134,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -25843,6 +26601,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -25859,6 +26624,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -26250,6 +27017,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -26266,6 +27040,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -26446,7 +27222,7 @@ Transform:
   m_GameObject: {fileID: 498163519}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.99990875, z: -0, w: -0.01351129}
-  m_LocalPosition: {x: -61.34367, y: 4.6508036, z: -86.25008}
+  m_LocalPosition: {x: -61.34367, y: 4.251, z: -86.487}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27070,7 +27846,7 @@ Transform:
   m_GameObject: {fileID: 510981388}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.52069694, z: -0, w: 0.8537416}
-  m_LocalPosition: {x: -79.89248, y: 8.554442, z: -51.61671}
+  m_LocalPosition: {x: -79.89248, y: 7.88, z: -52.002}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27333,7 +28109,7 @@ Transform:
   m_GameObject: {fileID: 514060359}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.6810691, z: -0, w: -0.73221916}
-  m_LocalPosition: {x: -80.31853, y: 7.5412517, z: -66.33728}
+  m_LocalPosition: {x: -80.31853, y: 7.875, z: -66.078}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27626,6 +28402,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -27642,6 +28425,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -29432,6 +30217,97 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 553696495}
   m_CullTransparentMesh: 1
+--- !u!1 &553871422
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 553871423}
+  - component: {fileID: 553871425}
+  - component: {fileID: 553871424}
+  m_Layer: 0
+  m_Name: default
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &553871423
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553871422}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1857023357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &553871424
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553871422}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 1833962966487689997, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
+  - {fileID: 7211448773848044386, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &553871425
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553871422}
+  m_Mesh: {fileID: -2432090755550338912, guid: b5d708226c2be5f45b2e5850c36e0702, type: 3}
 --- !u!1 &558478432
 GameObject:
   m_ObjectHideFlags: 0
@@ -29528,14 +30404,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 558714845}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -89.268, y: 8.054, z: 17.028}
+  m_LocalRotation: {x: 0.66446304, y: 0.66446304, z: 0.24184479, w: 0.24184479}
+  m_LocalPosition: {x: -89.08, y: 8.176, z: 17.028}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1088515394}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 140, z: 90}
 --- !u!114 &558714847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29826,14 +30702,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 563709505}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28569394, y: 0.28569394, z: 0.6468222, w: 0.6468222}
-  m_LocalPosition: {x: -88.630165, y: 0.083, z: 5.884}
+  m_LocalRotation: {x: 0.45451945, y: 0.45451945, z: 0.54167527, w: 0.54167527}
+  m_LocalPosition: {x: -86.467, y: 0.061, z: 6.731}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 625990461}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 47.661, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 80, z: 90}
 --- !u!114 &563709507
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30660,6 +31536,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -30676,6 +31559,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -31012,6 +31897,104 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 582917636}
   m_Mesh: {fileID: -2432090755550338912, guid: 9753dc1e424d2d843908a63d02419ae4, type: 3}
+--- !u!1 &583296266
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 583296267}
+  - component: {fileID: 583296269}
+  - component: {fileID: 583296268}
+  m_Layer: 0
+  m_Name: default_7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &583296267
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583296266}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: -0, w: -1}
+  m_LocalPosition: {x: -0.24, y: 0, z: 63.13}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 827039633}
+  m_LocalEulerAnglesHint: {x: 0, y: 360, z: 0}
+--- !u!23 &583296268
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583296266}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -8761910824519130491, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -5292696250034526990, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -1996283863619822485, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 3966892758777357021, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 8656377149174962279, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 6844676777322478897, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 3986188387995331715, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: -2649854269880713962, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  - {fileID: 8155893236580175521, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &583296269
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583296266}
+  m_Mesh: {fileID: -2432090755550338912, guid: fa703c284987fda48a06413d6da862d4, type: 3}
 --- !u!1 &583598809
 GameObject:
   m_ObjectHideFlags: 0
@@ -31861,7 +32844,7 @@ Transform:
   m_GameObject: {fileID: 593401290}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.3145902, z: -0, w: 0.9492276}
-  m_LocalPosition: {x: -146.73183, y: 4.648803, z: 113.10911}
+  m_LocalPosition: {x: -146.388, y: 4.233, z: 113.906}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -32575,14 +33558,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 613359391}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9460801, z: -0, w: -0.32393295}
-  m_LocalPosition: {x: -89.52358, y: 3.8593595, z: 14.770187}
+  m_LocalRotation: {x: -0.66897935, y: -0.66897935, z: 0.22905597, w: 0.22905597}
+  m_LocalPosition: {x: -89.52358, y: 3.919, z: 15.027}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1683638438}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -142.198, z: 90}
 --- !u!65 &613359393
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -34304,6 +35287,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -34320,6 +35310,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -34530,6 +35522,76 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 645646352}
   m_Mesh: {fileID: -2432090755550338912, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+--- !u!1 &647758889
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 647758890}
+  - component: {fileID: 647758892}
+  - component: {fileID: 647758891}
+  m_Layer: 0
+  m_Name: Wood_S1_GedungE_15
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &647758890
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647758889}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.66446304, y: -0.122787744, z: 0.2418448, w: 0.6963643}
+  m_LocalPosition: {x: -63.556, y: -0.038, z: -83.505}
+  m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1104638989}
+  m_Father: {fileID: 1285776916}
+  m_LocalEulerAnglesHint: {x: 80, y: 60, z: 90}
+--- !u!114 &647758891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647758889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04109683e4defa04aa12e979e407493c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  itemName: Wood
+  itemType: 4
+  amount: 1
+--- !u!65 &647758892
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647758889}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.31473795, y: 1.4164094, z: 0.37251008}
+  m_Center: {x: -0.13478597, y: -0.09856972, z: 0.08561374}
 --- !u!1 &650285592
 GameObject:
   m_ObjectHideFlags: 0
@@ -35407,6 +36469,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -35423,6 +36492,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -35821,6 +36892,7 @@ Transform:
   - {fileID: 1381683875}
   - {fileID: 1396653776}
   - {fileID: 1050054176}
+  - {fileID: 401781269}
   - {fileID: 536162989}
   - {fileID: 661967385}
   - {fileID: 379546466}
@@ -38031,7 +39103,7 @@ Transform:
   m_GameObject: {fileID: 736510072}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.9827512, z: -0, w: -0.18493281}
-  m_LocalPosition: {x: -148.10349, y: 8.277054, z: 94.06121}
+  m_LocalPosition: {x: -148.10349, y: 7.879, z: 94.652}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -38290,6 +39362,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -38306,6 +39385,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -38380,7 +39461,7 @@ Transform:
   m_GameObject: {fileID: 747714045}
   serializedVersion: 2
   m_LocalRotation: {x: 0.28569394, y: 0.28569394, z: 0.6468222, w: 0.6468222}
-  m_LocalPosition: {x: -88.630165, y: 0.083, z: 6.233}
+  m_LocalPosition: {x: -88.630165, y: 0.051, z: 6.49}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -40031,6 +41112,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -40047,6 +41135,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -40573,6 +41663,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -40589,6 +41686,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -41912,7 +43011,13 @@ PrefabInstance:
       addedObject: {fileID: 1755391080}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 583296267}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 87172413}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 209096673}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fa703c284987fda48a06413d6da862d4, type: 3}
 --- !u!4 &827039633 stripped
@@ -46189,8 +47294,8 @@ Transform:
   m_GameObject: {fileID: 927419383}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -125.6, y: 10, z: 199.7}
-  m_LocalScale: {x: 200, y: 20, z: 2}
+  m_LocalPosition: {x: -115.2, y: 10, z: 189.7}
+  m_LocalScale: {x: 190, y: 20, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2144033164}
@@ -46481,7 +47586,7 @@ Transform:
   m_GameObject: {fileID: 931825972}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.47333866, z: -0, w: 0.88088053}
-  m_LocalPosition: {x: -80.19272, y: 1.2410594, z: -60.281693}
+  m_LocalPosition: {x: -79.715, y: 0.8, z: -60.281693}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -47018,6 +48123,7 @@ Transform:
   - {fileID: 2058649796}
   - {fileID: 1894206021}
   - {fileID: 714794564}
+  - {fileID: 1456498647}
   - {fileID: 767035602}
   - {fileID: 61947159}
   - {fileID: 1951784539}
@@ -47492,6 +48598,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -47508,6 +48621,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -48103,6 +49218,7 @@ Transform:
   - {fileID: 1800453907}
   - {fileID: 681240}
   - {fileID: 1390209624}
+  - {fileID: 94956649}
   - {fileID: 1213885017}
   - {fileID: 1356029354}
   - {fileID: 1798634879}
@@ -48124,6 +49240,7 @@ Transform:
   - {fileID: 736510073}
   - {fileID: 1667476973}
   - {fileID: 1884381308}
+  - {fileID: 1857023357}
   m_Father: {fileID: 1341109298}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &965953073
@@ -48600,6 +49717,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -48616,6 +49740,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -49097,14 +50223,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 983828580}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -90.507, y: 8.054, z: 17.768}
+  m_LocalRotation: {x: 0.29883623, y: 0.29883623, z: 0.64085644, w: 0.64085644}
+  m_LocalPosition: {x: -90.701, y: 7.914, z: 18.171}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 522114051}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 50, z: 90}
 --- !u!114 &983828582
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49706,6 +50832,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -49722,6 +50855,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -49865,6 +51000,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -49881,6 +51023,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -50698,6 +51842,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -50714,6 +51865,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -52592,7 +53745,7 @@ PrefabInstance:
     - target: {fileID: -3264101746866491211, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 6b78076a4dcde4b458590d0d32511c95, type: 2}
+      objectReference: {fileID: 2100000, guid: e8430e0e6070b7f42aa71136bd2300af, type: 2}
     - target: {fileID: -3261493428580938324, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -57063,6 +58216,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -57079,6 +58239,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -59492,7 +60654,7 @@ PrefabInstance:
     - target: {fileID: -3264101746866491211, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 82be090f6f462114292b48f48aa240e2, type: 2}
+      objectReference: {fileID: 2100000, guid: e8430e0e6070b7f42aa71136bd2300af, type: 2}
     - target: {fileID: -3261493428580938324, guid: 6c559ce8e38b0e74c917e7e37eb90f29, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -64415,6 +65577,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -64431,6 +65600,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -64485,7 +65656,7 @@ Transform:
   m_GameObject: {fileID: 1043601597}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.8935881, z: -0, w: 0.44888783}
-  m_LocalPosition: {x: -165.59207, y: 4.9306917, z: 112.92829}
+  m_LocalPosition: {x: -165.931, y: 4.26, z: 112.709}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -65210,6 +66381,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -65226,6 +66404,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -65578,6 +66758,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -65594,6 +66781,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -66065,6 +67254,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -66081,6 +67277,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -66636,6 +67834,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -66652,6 +67857,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -66897,6 +68104,97 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1104611336}
+  m_Mesh: {fileID: -2432090755550338912, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+--- !u!1 &1104638988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1104638989}
+  - component: {fileID: 1104638991}
+  - component: {fileID: 1104638990}
+  m_Layer: 0
+  m_Name: default
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1104638989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104638988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.28, y: -0.154, z: -0.161}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 647758890}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1104638990
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104638988}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -8067726398312463513, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  - {fileID: -8896051167825165466, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1104638991
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104638988}
   m_Mesh: {fileID: -2432090755550338912, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
 --- !u!1 &1104684252
 GameObject:
@@ -67313,6 +68611,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -67329,6 +68634,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -67580,7 +68887,7 @@ Transform:
   m_GameObject: {fileID: 1114681364}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.87502503, z: -0, w: -0.48407766}
-  m_LocalPosition: {x: -108.377495, y: 8.554442, z: 26.756294}
+  m_LocalPosition: {x: -108.377495, y: 7.874, z: 26.756294}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -68297,7 +69604,7 @@ Transform:
   m_GameObject: {fileID: 1129939561}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.501086, z: -0, w: 0.8653975}
-  m_LocalPosition: {x: -148.16621, y: 0.84080356, z: 105.34115}
+  m_LocalPosition: {x: -148.16621, y: 0.431, z: 104.83}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -68648,7 +69955,7 @@ Transform:
   m_GameObject: {fileID: 1139182256}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.92383426, z: -0, w: -0.38279277}
-  m_LocalPosition: {x: -87.28631, y: 7.537502, z: 7.8494835}
+  m_LocalPosition: {x: -87.149, y: 7.506, z: 7.8494835}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -69785,14 +71092,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1154106726}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.63505095, z: -0, w: -0.77247024}
-  m_LocalPosition: {x: -103.871544, y: 3.8745852, z: 5.732914}
+  m_LocalRotation: {x: -0.4490511, y: -0.4490511, z: 0.5462171, w: 0.5462171}
+  m_LocalPosition: {x: -103.811, y: 3.905, z: 5.449}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 546426700}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -78.848, z: 90}
 --- !u!65 &1154106728
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -69876,7 +71183,7 @@ Transform:
   m_GameObject: {fileID: 1159764750}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.8398363, z: -0, w: -0.5428398}
-  m_LocalPosition: {x: -165.83769, y: 4.931442, z: 132.66406}
+  m_LocalPosition: {x: -165.83769, y: 4.273, z: 133.045}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -70091,7 +71398,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -37.8
+      value: -7.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -70099,11 +71406,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -91.4
+      value: -49.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalRotation.x
@@ -70111,7 +71418,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalRotation.z
@@ -70123,7 +71430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -71258,8 +72565,8 @@ Transform:
   m_GameObject: {fileID: 1194318765}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -124.6, y: 0, z: 25.9}
-  m_LocalScale: {x: 20, y: 1, z: 35}
+  m_LocalPosition: {x: -116.7, y: 0, z: 25.9}
+  m_LocalScale: {x: 19, y: 1, z: 33}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -72802,6 +74109,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -72818,6 +74132,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -74497,6 +75813,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -74513,6 +75836,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -74651,10 +75976,12 @@ Transform:
   - {fileID: 228133396}
   - {fileID: 872619232}
   - {fileID: 1466703314}
+  - {fileID: 647758890}
   - {fileID: 1690825136}
   - {fileID: 1005338368}
   - {fileID: 360438558}
   - {fileID: 125972265}
+  - {fileID: 7578828}
   - {fileID: 1145166831}
   - {fileID: 387220727}
   - {fileID: 1887312890}
@@ -74885,6 +76212,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -74901,6 +76235,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -75026,14 +76362,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1295226711}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.2424805, z: -0, w: -0.9701563}
-  m_LocalPosition: {x: -75.919525, y: 7.5412517, z: -57.3377}
+  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
+  m_LocalPosition: {x: -76.182, y: 7.556, z: -57.3377}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 530511775}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
 --- !u!65 &1295226713
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -75827,8 +77163,8 @@ Transform:
   m_GameObject: {fileID: 1307931317}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -24.5, y: 10, z: 25.9}
-  m_LocalScale: {x: 350, y: 20, z: 2}
+  m_LocalPosition: {x: -21.1, y: 10, z: 24.5}
+  m_LocalScale: {x: 330, y: 20, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2144033164}
@@ -78860,14 +80196,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1374435662}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12278779, y: 0.6963643, z: 0.12278779, w: 0.6963643}
-  m_LocalPosition: {x: -59.891, y: 7.7146454, z: -71.125}
+  m_LocalRotation: {x: 0.24184473, y: 0.66446304, z: 0.24184473, w: 0.66446304}
+  m_LocalPosition: {x: -59.891, y: 7.7146454, z: -71.218}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1954006241}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 20}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 40}
 --- !u!114 &1374435664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -79173,7 +80509,7 @@ Transform:
   m_GameObject: {fileID: 1390209623}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.9998418, z: -0, w: 0.017787667}
-  m_LocalPosition: {x: -66.919525, y: 7.537502, z: -65.10617}
+  m_LocalPosition: {x: -66.919525, y: 7.497, z: -65.10617}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -79407,6 +80743,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -79423,6 +80766,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -79957,6 +81302,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -79973,6 +81325,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -80887,6 +82241,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -80903,6 +82264,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -81662,7 +83025,7 @@ Transform:
   m_GameObject: {fileID: 1436722927}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.35886228, z: -0, w: 0.9333905}
-  m_LocalPosition: {x: -108.17856, y: 8.554442, z: 8.086043}
+  m_LocalPosition: {x: -108.457, y: 7.876, z: 8.268}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -82876,6 +84239,109 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1451210837}
   m_Mesh: {fileID: -2432090755550338912, guid: 9753dc1e424d2d843908a63d02419ae4, type: 3}
+--- !u!1001 &1456498646
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 940766803}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 18.92
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.803
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      propertyPath: m_Name
+      value: layout_chairdesk1_23
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1456498649}
+  m_SourcePrefab: {fileID: 100100000, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+--- !u!4 &1456498647 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+  m_PrefabInstance: {fileID: 1456498646}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1456498648 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bb12c384f5a8e674c99174d7169327fb, type: 3}
+  m_PrefabInstance: {fileID: 1456498646}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1456498649
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456498648}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.2352176, y: 2.0935676, z: 4.2026525}
+  m_Center: {x: -0.16564037, y: 0.5467839, z: 1.6013262}
 --- !u!1 &1457010196
 GameObject:
   m_ObjectHideFlags: 0
@@ -83302,6 +84768,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -83318,6 +84791,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -83451,8 +84926,8 @@ Transform:
   m_GameObject: {fileID: 1460434886}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -124.5, y: 10, z: -149}
-  m_LocalScale: {x: 200, y: 20, z: 2}
+  m_LocalPosition: {x: -115.6, y: 10, z: -140.2}
+  m_LocalScale: {x: 190, y: 20, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2144033164}
@@ -83598,6 +85073,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -83614,6 +85096,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -83983,14 +85467,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1466703313}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.3420201, w: 0.9396927}
-  m_LocalPosition: {x: -64.022, y: 0.225, z: -82.913}
+  m_LocalRotation: {x: 0, y: 0, z: 0.08715578, w: 0.9961947}
+  m_LocalPosition: {x: -63.996, y: 0.308, z: -82.913}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 478453360}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 40}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 10}
 --- !u!114 &1466703315
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84054,7 +85538,7 @@ Transform:
   m_GameObject: {fileID: 1467246086}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.6233004, z: -0, w: 0.7819825}
-  m_LocalPosition: {x: -79.188286, y: 8.554442, z: -72.3032}
+  m_LocalPosition: {x: -79.188286, y: 7.869, z: -71.936}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -84311,6 +85795,80 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!1001 &1469494280
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 416839184}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.3350978
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -82.3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+      propertyPath: m_Name
+      value: Forest_Patch_C_20x20m_10
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+--- !u!4 &1469494281 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
+  m_PrefabInstance: {fileID: 1469494280}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1481043929
 GameObject:
   m_ObjectHideFlags: 0
@@ -84878,7 +86436,7 @@ Transform:
   m_GameObject: {fileID: 1504303728}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.62080383, z: -0, w: 0.78396595}
-  m_LocalPosition: {x: -78.4115, y: 4.9306917, z: -63.361347}
+  m_LocalPosition: {x: -78.4115, y: 4.279, z: -63.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -85660,6 +87218,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -85676,6 +87241,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -85859,6 +87426,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -85875,6 +87449,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -86119,7 +87695,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.6
+      value: 17.34
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fa703c284987fda48a06413d6da862d4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -86273,7 +87849,7 @@ Transform:
   m_GameObject: {fileID: 1523203923}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.81665105, z: -0, w: -0.57713175}
-  m_LocalPosition: {x: -78.13232, y: 1.2786816, z: -73.44483}
+  m_LocalPosition: {x: -77.819, y: 0.89, z: -72.496}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -86655,14 +88231,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1531266560}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12278779, y: 0.6963643, z: 0.12278779, w: 0.6963643}
-  m_LocalPosition: {x: -60.419, y: 7.7146454, z: -71.125}
+  m_LocalRotation: {x: 0.18301274, y: 0.18301274, z: 0.6830127, w: 0.6830127}
+  m_LocalPosition: {x: -60.419, y: 7.499, z: -71.636}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1800615022}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 20}
+  m_LocalEulerAnglesHint: {x: 0, y: 30, z: 90}
 --- !u!114 &1531266562
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89907,6 +91483,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -89923,6 +91506,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -89976,14 +91561,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1599164205}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.40855426, z: -0, w: 0.9127341}
-  m_LocalPosition: {x: -97.58034, y: 7.5412517, z: 32.445377}
+  m_LocalRotation: {x: 0.28889093, y: 0.28889093, z: 0.6454007, w: 0.6454007}
+  m_LocalPosition: {x: -97.58034, y: 7.58, z: 32.154}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1235665419}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 48.228, z: 90}
 --- !u!65 &1599164207
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -91246,6 +92831,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -91262,6 +92854,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -92353,7 +93947,7 @@ Transform:
   m_GameObject: {fileID: 1652852590}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.75793684, z: -0, w: -0.65232795}
-  m_LocalPosition: {x: -78.906715, y: 1.2458458, z: -66.938484}
+  m_LocalPosition: {x: -78.906715, y: 0.81, z: -66.938484}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -94006,14 +95600,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1684346296}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.99800515, z: -0, w: 0.063132666}
-  m_LocalPosition: {x: -61.915337, y: 3.8593595, z: -75.55793}
+  m_LocalRotation: {x: 0.70569634, y: 0.70569634, z: 0.0446398, w: 0.0446398}
+  m_LocalPosition: {x: -62.04, y: 3.917, z: -75.55793}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1568688018}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 172.761, z: 90}
 --- !u!65 &1684346298
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -94839,6 +96433,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -94855,6 +96456,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -96295,14 +97898,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1733059535}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28569394, y: 0.28569394, z: 0.6468222, w: 0.6468222}
-  m_LocalPosition: {x: -88.122, y: 0.083, z: 6.347}
+  m_LocalRotation: {x: -0.24184473, y: -0.66446304, z: 0.24184473, w: 0.66446304}
+  m_LocalPosition: {x: -87.675, y: 0.218, z: 5.522}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2004899354}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 47.661, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 40}
 --- !u!114 &1733059537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -96688,6 +98291,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -96704,6 +98314,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -96828,7 +98440,7 @@ Transform:
   m_GameObject: {fileID: 1749680294}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.126, y: -0.017, z: -0.017}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -97356,6 +98968,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -97372,6 +98991,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -97932,14 +99553,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1772891236}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -89.827, y: 8.054, z: 17.028}
+  m_LocalRotation: {x: 0.18301274, y: 0.18301274, z: 0.6830127, w: 0.6830127}
+  m_LocalPosition: {x: -89.568, y: 8.054, z: 17.494}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 506745412}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 30, z: 90}
 --- !u!114 &1772891238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -98128,6 +99749,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 1
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -98144,6 +99772,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 10
   attackCooldown: 2
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -98585,6 +100215,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -98601,6 +100238,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -99016,7 +100655,7 @@ Transform:
   m_GameObject: {fileID: 1798634878}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.99972343, z: -0, w: 0.023518257}
-  m_LocalPosition: {x: -88.88946, y: 8.277054, z: 25.292076}
+  m_LocalPosition: {x: -88.752, y: 7.878, z: 25.206}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -99086,7 +100725,7 @@ Transform:
   m_GameObject: {fileID: 1800453906}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.78212637, z: -0, w: -0.6231199}
-  m_LocalPosition: {x: -61.41917, y: 0.83705354, z: -74.59236}
+  m_LocalPosition: {x: -61.41917, y: 0.429, z: -74.288}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -100527,7 +102166,7 @@ Transform:
   m_GameObject: {fileID: 1833505671}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.29513592, z: -0, w: 0.9554553}
-  m_LocalPosition: {x: -60.59905, y: 4.6530538, z: -71.03864}
+  m_LocalPosition: {x: -60.59905, y: 4.294, z: -70.733}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -100836,7 +102475,7 @@ Transform:
   m_GameObject: {fileID: 1845043273}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.592341, z: -0, w: 0.80568737}
-  m_LocalPosition: {x: -144.20844, y: 7.5412517, z: 125.2738}
+  m_LocalPosition: {x: -144.20844, y: 7.477, z: 123.585}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -101180,7 +102819,7 @@ Transform:
   m_GameObject: {fileID: 1850053913}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7969043, z: -0, w: -0.60410553}
-  m_LocalPosition: {x: -147.52177, y: 4.6508036, z: 92.912186}
+  m_LocalPosition: {x: -147.391, y: 4.217, z: 92.601}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -101429,6 +103068,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -101445,6 +103091,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -101472,6 +103120,76 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!1 &1857023356
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1857023357}
+  - component: {fileID: 1857023359}
+  - component: {fileID: 1857023358}
+  m_Layer: 0
+  m_Name: Bandage_S3_GedungG_11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1857023357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857023356}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.458979, z: -0, w: -0.88844717}
+  m_LocalPosition: {x: -145.232, y: 7.502, z: 113.022}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 553871423}
+  m_Father: {fileID: 963987899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1857023358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857023356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04109683e4defa04aa12e979e407493c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  itemName: PackBandage
+  itemType: 1
+  amount: 1
+--- !u!65 &1857023359
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857023356}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.4190445, y: 0.3880993, z: 0.2873459}
+  m_Center: {x: -0.0655632, y: -0.015209295, z: 0.20624542}
 --- !u!1 &1857668010
 GameObject:
   m_ObjectHideFlags: 0
@@ -102552,7 +104270,7 @@ Transform:
   m_GameObject: {fileID: 1884381307}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.458979, z: -0, w: -0.88844717}
-  m_LocalPosition: {x: -149.71268, y: 7.537502, z: 111.06853}
+  m_LocalPosition: {x: -149.71268, y: 7.502, z: 111.06853}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -102657,14 +104375,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1887312889}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28569394, y: 0.28569394, z: 0.6468222, w: 0.6468222}
-  m_LocalPosition: {x: -88.630165, y: 0.083, z: 6.57}
+  m_LocalRotation: {x: 0.45451945, y: 0.45451945, z: 0.54167527, w: 0.54167527}
+  m_LocalPosition: {x: -88.630165, y: 0.044, z: 7.496}
   m_LocalScale: {x: 0.3, y: 0.45, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 998676724}
   m_Father: {fileID: 1285776916}
-  m_LocalEulerAnglesHint: {x: 0, y: 47.661, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 80, z: 90}
 --- !u!114 &1887312891
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103472,14 +105190,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1910764209}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9177149, z: -0, w: -0.39723966}
-  m_LocalPosition: {x: -57.95076, y: 0.046441708, z: -68.854546}
+  m_LocalRotation: {x: -0.6489235, y: -0.6489235, z: 0.28088835, w: 0.28088835}
+  m_LocalPosition: {x: -57.95076, y: 0.103, z: -68.854546}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1038608481}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -133.189, z: 90}
 --- !u!65 &1910764211
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -104073,8 +105791,8 @@ Transform:
   m_GameObject: {fileID: 1915649801}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -225, y: 10, z: 25.2}
-  m_LocalScale: {x: 350, y: 20, z: 2}
+  m_LocalPosition: {x: -210.4, y: 10, z: 25.2}
+  m_LocalScale: {x: 330, y: 20, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2144033164}
@@ -108423,43 +110141,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -9.209084
+      value: -9.342
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.43039003
+      value: 0.402
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -25.5172
+      value: -25.055
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9848078
+      value: 0.9540337
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.17364825
+      value: 0.04048824
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: 0.15110414
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0.2556326
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: -20
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 62c1ba8b0d774d94eb034c75de5b5f2a, type: 3}
       propertyPath: m_Name
@@ -110268,14 +111986,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2039602558}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.94571394, z: -0, w: -0.32500032}
-  m_LocalPosition: {x: -59.04109, y: 0.84080356, z: -83.807365}
+  m_LocalRotation: {x: -0.6687211, y: -0.6687211, z: 0.22980887, w: 0.22980887}
+  m_LocalPosition: {x: -58.357, y: 0.107, z: -83.807365}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 68280591}
   m_Father: {fileID: 38680148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -142.069, z: 90}
 --- !u!65 &2039602560
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -110587,7 +112305,7 @@ Transform:
   m_GameObject: {fileID: 2046817699}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.79804474, z: -0, w: 0.6025982}
-  m_LocalPosition: {x: -165.82039, y: 1.3713912, z: 128.36517}
+  m_LocalPosition: {x: -165.82039, y: 0.873, z: 128.967}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -111089,6 +112807,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.4
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 2
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -111105,6 +112830,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 14
   attackCooldown: 1.75
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -112144,6 +113871,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -112160,6 +113894,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -112363,7 +114099,7 @@ Transform:
   m_GameObject: {fileID: 2085940476}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.4705146, z: -0, w: 0.8823922}
-  m_LocalPosition: {x: -107.32789, y: 3.8556092, z: 37.28811}
+  m_LocalPosition: {x: -106.998, y: 4.424, z: 37.57}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -112804,7 +114540,7 @@ Transform:
   m_GameObject: {fileID: 2099411312}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.8877319, z: -0, w: -0.4603608}
-  m_LocalPosition: {x: -165.44875, y: 4.927692, z: 128.37811}
+  m_LocalPosition: {x: -165.925, y: 4.254, z: 128.576}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -114537,6 +116273,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -114553,6 +116296,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9
@@ -115201,6 +116946,13 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   moveSpeed: 2.85
+  chaseAcceleration: 26
+  patrolAcceleration: 10
+  chaseAngularSpeed: 480
+  patrolAngularSpeed: 200
+  chaseTurnSpeed: 11
+  chaseRepathInterval: 0.08
+  chaseLeadTime: 0.18
   stageLevel: 3
   applyStageScalingOnStart: 1
   enablePatrol: 1
@@ -115217,6 +116969,8 @@ MonoBehaviour:
   searchDurationMax: 5
   attackDamage: 18
   attackCooldown: 1.5
+  attackTurnSpeed: 13
+  attackExitBuffer: 0.35
   zombieAudioSource: {fileID: 0}
   zombieGrowlClip: {fileID: 8300000, guid: c69be192bc7a95f42b734d1acdd6b797, type: 3}
   growlVolume: 0.9

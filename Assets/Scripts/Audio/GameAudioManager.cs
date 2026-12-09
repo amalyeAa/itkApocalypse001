@@ -282,11 +282,9 @@ public class GameAudioManager : MonoBehaviour
         {
             lastKnownStage = survivalCycleManager.CurrentStageNumber;
             stageDipMultiplier = 0.25f;
+            isChaseActive = false;
             chaseHoldTimer = 0f;
-            if (!isChaseActive)
-            {
-                StopAndClearSource(chaseBgmSource);
-            }
+            StopAndClearSource(chaseBgmSource);
         }
 
         stageDipMultiplier = Mathf.MoveTowards(stageDipMultiplier, 1f, Time.unscaledDeltaTime * 0.9f);
@@ -379,7 +377,14 @@ public class GameAudioManager : MonoBehaviour
         if (clip == null)
         {
             source.volume = 0f;
-            StopAndClearSource(source);
+            if (source.isPlaying || source.clip != null)
+            {
+                StopAndClearSource(source);
+            }
+            else
+            {
+                pausedBgmSources.Remove(source);
+            }
             return;
         }
 
@@ -421,7 +426,7 @@ public class GameAudioManager : MonoBehaviour
             return;
 
         pausedBgmSources.Remove(source);
-        if (source.isPlaying || source.time > 0f)
+        if (source.isPlaying || (source.clip != null && source.time > 0f))
         {
             source.Stop();
         }

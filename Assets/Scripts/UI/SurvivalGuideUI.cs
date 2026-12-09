@@ -71,6 +71,13 @@ public class SurvivalGuideUI : MonoBehaviour
 
         if (Input.GetKeyDown(toggleKey))
         {
+            if (!isOpen &&
+                ((pauseMenu != null && pauseMenu.IsPaused) ||
+                 (shopManager != null && shopManager.IsShopOpen)))
+            {
+                return;
+            }
+
             ToggleGuide();
         }
     }

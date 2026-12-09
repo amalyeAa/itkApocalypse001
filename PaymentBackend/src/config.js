@@ -5,8 +5,10 @@ const PLACEHOLDER_VALUES = new Set([
   '',
   'ISI_SERVER_KEY_SANDBOX',
   'ISI_CLIENT_KEY_SANDBOX',
+  'ISI_GEMINI_API_KEY',
   'YOUR_SERVER_KEY',
   'YOUR_CLIENT_KEY',
+  'YOUR_GEMINI_API_KEY',
 ]);
 
 function isPlaceholder(value) {
@@ -87,6 +89,26 @@ function loadConfig(options = {}) {
   const hasValidServerKey = !isPlaceholder(serverKey);
   const hasValidClientKey = !isPlaceholder(clientKey);
 
+  const geminiApiKey = (
+    options.geminiApiKey !== undefined
+      ? options.geminiApiKey
+      : process.env.GEMINI_API_KEY ?? merged.GEMINI_API_KEY ?? ''
+  ).trim();
+
+  const zombieFaceDetectModel = (
+    options.zombieFaceDetectModel !== undefined
+      ? options.zombieFaceDetectModel
+      : process.env.ZOMBIE_FACE_DETECT_MODEL ?? merged.ZOMBIE_FACE_DETECT_MODEL ?? 'gemini-2.5-flash'
+  ).trim();
+
+  const zombieFaceImageModel = (
+    options.zombieFaceImageModel !== undefined
+      ? options.zombieFaceImageModel
+      : process.env.ZOMBIE_FACE_IMAGE_MODEL ?? merged.ZOMBIE_FACE_IMAGE_MODEL ?? 'gemini-2.5-flash-image'
+  ).trim();
+
+  const hasValidGeminiApiKey = !isPlaceholder(geminiApiKey);
+
   return {
     backendRoot,
     envFilePath,
@@ -99,6 +121,12 @@ function loadConfig(options = {}) {
     hasValidServerKey,
     hasValidClientKey,
     isConfigured: hasValidServerKey && hasValidClientKey,
+    geminiApiKey,
+    hasValidGeminiApiKey,
+    zombieFaceEngine: 'local',
+    isZombieFaceConfigured: true,
+    zombieFaceDetectModel,
+    zombieFaceImageModel,
     dataFilePath:
       options.dataFilePath || path.join(backendRoot, 'data', 'transactions.json'),
   };

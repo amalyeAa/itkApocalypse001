@@ -19,6 +19,7 @@ public class PauseMenu : MonoBehaviour
     public GameOverManager gameOverManager;
     public SurvivalGuideUI survivalGuideUI;
     public EvacuationEndingManager evacuationEndingManager;
+    public ShopAndPaymentManager shopAndPaymentManager;
 
     private bool isPaused = false;
     private bool isSyncingAudioUi = false;
@@ -35,6 +36,9 @@ public class PauseMenu : MonoBehaviour
 
         if (evacuationEndingManager == null)
             evacuationEndingManager = FindAnyObjectByType<EvacuationEndingManager>();
+
+        if (shopAndPaymentManager == null)
+            shopAndPaymentManager = FindAnyObjectByType<ShopAndPaymentManager>();
 
         EnsureBgmSettingsUI();
         BindBgmSettingsUI();
@@ -81,6 +85,12 @@ public class PauseMenu : MonoBehaviour
                 return;
             }
 
+            if (shopAndPaymentManager != null && shopAndPaymentManager.IsShopOpen)
+            {
+                shopAndPaymentManager.CloseShop();
+                return;
+            }
+
             if (isPaused)
             {
                 ResumeGame();
@@ -122,10 +132,19 @@ public class PauseMenu : MonoBehaviour
             pausePanel.SetActive(false);
         }
 
-        Time.timeScale = 1f;
+        bool keepPaused =
+            (shopAndPaymentManager != null && shopAndPaymentManager.IsShopOpen) ||
+            (survivalGuideUI != null && survivalGuideUI.IsOpen) ||
+            (gameOverManager != null && gameOverManager.IsGameOver()) ||
+            (evacuationEndingManager != null && evacuationEndingManager.IsEndingActive);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (!keepPaused)
+        {
+            Time.timeScale = 1f;
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     public void RestartGame()
