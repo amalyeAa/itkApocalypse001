@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: itk-apocalypse-backend
+    runtime: node
+    rootDir: PaymentBackend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MIDTRANS_IS_PRODUCTION
+        value: "false"
+      - key: MIDTRANS_SERVER_KEY
+        sync: false
+      - key: MIDTRANS_CLIENT_KEY
+        sync: false

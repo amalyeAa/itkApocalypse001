@@ -17,11 +17,12 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
-server.listen(config.port, '127.0.0.1', () => {
+server.listen(config.port, config.host, () => {
   const mode = config.isProduction ? 'PRODUCTION' : 'SANDBOX';
-  console.log(`[PaymentBackend] Server aktif di http://127.0.0.1:${config.port} (Midtrans Mode: ${mode})`);
-  console.log(`[PaymentBackend] Health Check : http://127.0.0.1:${config.port}/api/health`);
-  console.log(`[PaymentBackend] Zombie Face  : http://127.0.0.1:${config.port}/api/zombie-face/health`);
+  const displayHost = config.host === '0.0.0.0' ? '127.0.0.1' : config.host;
+  console.log(`[PaymentBackend] Server aktif di http://${displayHost}:${config.port} (listening on ${config.host}:${config.port}, Midtrans Mode: ${mode})`);
+  console.log(`[PaymentBackend] Health Check : http://${displayHost}:${config.port}/api/health`);
+  console.log(`[PaymentBackend] Zombie Face  : http://${displayHost}:${config.port}/api/zombie-face/health`);
   if (!config.isConfigured) {
     console.warn(
       '[PaymentBackend] PERINGATAN: MIDTRANS_SERVER_KEY / MIDTRANS_CLIENT_KEY belum diisi di PaymentBackend/.env'

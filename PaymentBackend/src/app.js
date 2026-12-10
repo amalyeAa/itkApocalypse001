@@ -23,7 +23,7 @@ function sendJson(res, statusCode, payload) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   });
   res.end(body);
 }
@@ -146,7 +146,7 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorI
         res.writeHead(204, {
           'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         });
         res.end();
         return;
@@ -154,6 +154,15 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorI
 
       const parsedUrl = new URL(req.url, 'http://localhost');
       const pathname = parsedUrl.pathname;
+
+      if (req.method === 'GET' && pathname === '/') {
+        sendJson(res, 200, {
+          ok: true,
+          service: 'itk-apocalypse-payment-backend',
+          health: '/api/health',
+        });
+        return;
+      }
 
       if (req.method === 'GET' && pathname === '/api/health') {
         sendJson(res, 200, {

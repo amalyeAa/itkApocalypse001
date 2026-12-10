@@ -203,24 +203,42 @@ namespace ITKApocalypse.Payment
         public string error;
     }
 
+    [Serializable]
+    internal class BackendConfigAsset
+    {
+        public string productionBackendUrl;
+        public string localBackendUrl;
+    }
+
     /// <summary>
-    /// Client HTTP untuk berkomunikasi dengan PaymentBackend lokal (Saldo Coin, Top Up Midtrans, & Spend Coin).
+    /// Client HTTP untuk berkomunikasi dengan PaymentBackend (cloud HTTPS maupun lokal).
     /// Tidak menyimpan kredensial rahasia Midtrans maupun saldo Coin utama di sisi client.
     /// </summary>
     public class MidtransPaymentClient : MonoBehaviour
     {
-        [Header("Local Backend Configuration")]
+        private const string PlayerAccountPrefsKey = "ITK_PLAYER_ACCOUNT_ID";
+
+        [Header("Backend Configuration")]
         [SerializeField] private string backendBaseUrl = "http://127.0.0.1:3001";
-        [SerializeField] private int requestTimeoutSeconds = 15;
+        [SerializeField] private int requestTimeoutSeconds = 45;
 
         [Header("Player Identity (Opsional Override)")]
         [SerializeField] private string playerIdOverride = string.Empty;
 
         private string cachedPlayerId;
+        private string resolvedBackendUrl;
 
-        public string BackendBaseUrl => string.IsNullOrWhiteSpace(backendBaseUrl)
-            ? "http://127.0.0.1:3001"
-            : backendBaseUrl.TrimEnd('/');
+        public string BackendBaseUrl
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(resolvedBackendUrl))
+                    return resolvedBackendUrl;
+
+                resolvedBackendUrl = ResolveBackendBaseUrl();
+                return resolvedBackendUrl;
+            }
+        }
 
         public string PlayerId
         {
@@ -429,10 +447,61 @@ namespace ITKApocalypse.Payment
 
             if (request.result == UnityWebRequest.Result.ConnectionError)
             {
-                return $"Tidak dapat terhubung ke PaymentBackend lokal ({BackendBaseUrl}): {request.error}. Pastikan PaymentBackend/StartPaymentBackend.bat atau 'node server.js' sedang berjalan.";
+                string targetUrl = BackendBaseUrl;
+                bool isLocal = targetUrl.Contains("127.0.0.1") || targetUrl.Contains("localhost");
+                if (!Application.isEditor && isLocal)
+                {
+                    return "Game build masih mengarah ke localhost (127.0.0.1). Isi productionBackendUrl dengan URL HTTPS backend cloud di Assets/Resources/BackendConfig.json lalu build ulang.";
+                }
+
+                if (targetUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    return $"Tidak dapat terhubung ke server pembayaran ({targetUrl}). Server mungkin sedang bangun (cold start), tunggu beberapa detik lalu coba lagi.";
+                }
+
+                return $"Tidak dapat terhubung ke PaymentBackend ({targetUrl}): {request.error}. Pastikan PaymentBackend/StartPaymentBackend.bat atau 'node server.js' sedang berjalan.";
             }
 
             return $"HTTP {(int)request.responseCode}: {request.error}";
+        }
+
+        private string ResolveBackendBaseUrl()
+        {
+            BackendConfigAsset cfg = LoadBackendConfigAsset();
+            if (cfg != null && !string.IsNullOrWhiteSpace(cfg.productionBackendUrl))
+            {
+                return cfg.productionBackendUrl.Trim().TrimEnd('/');
+            }
+
+            if (!string.IsNullOrWhiteSpace(backendBaseUrl))
+            {
+                string trimmed = backendBaseUrl.Trim().TrimEnd('/');
+                if (!trimmed.Contains("127.0.0.1") && !trimmed.Contains("localhost"))
+                {
+                    return trimmed;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(backendBaseUrl))
+            {
+                return backendBaseUrl.Trim().TrimEnd('/');
+            }
+
+            if (cfg != null && !string.IsNullOrWhiteSpace(cfg.localBackendUrl))
+            {
+                return cfg.localBackendUrl.Trim().TrimEnd('/');
+            }
+
+            return "http://127.0.0.1:3001";
+        }
+
+        private static BackendConfigAsset LoadBackendConfigAsset()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("BackendConfig");
+            if (asset == null || string.IsNullOrWhiteSpace(asset.text))
+                return null;
+
+            return TryParseJson<BackendConfigAsset>(asset.text);
         }
 
         private static string BuildStablePlayerId()
@@ -440,7 +509,15 @@ namespace ITKApocalypse.Payment
             string rawId = SystemInfo.deviceUniqueIdentifier;
             if (string.IsNullOrWhiteSpace(rawId) || rawId == SystemInfo.unsupportedIdentifier)
             {
-                rawId = $"{Environment.MachineName}_{Environment.UserName}";
+                // On WebGL (e.g. itch.io) deviceUniqueIdentifier is unsupported; persist only an anonymous account ID.
+                string storedId = PlayerPrefs.GetString(PlayerAccountPrefsKey, string.Empty);
+                if (!string.IsNullOrWhiteSpace(storedId))
+                    return storedId;
+
+                string generatedId = "itk-" + Guid.NewGuid().ToString("N").Substring(0, 12);
+                PlayerPrefs.SetString(PlayerAccountPrefsKey, generatedId);
+                PlayerPrefs.Save();
+                return generatedId;
             }
 
             using (SHA256 sha = SHA256.Create())

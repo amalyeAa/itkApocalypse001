@@ -78,6 +78,12 @@ function loadConfig(options = {}) {
   const parsedPort = Number.parseInt(String(portRaw), 10);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3001;
 
+  const host = (
+    options.host !== undefined
+      ? options.host
+      : process.env.HOST ?? merged.HOST ?? '0.0.0.0'
+  ).trim() || '0.0.0.0';
+
   const snapTransactionsUrl = isProduction
     ? 'https://app.midtrans.com/snap/v1/transactions'
     : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
@@ -116,6 +122,7 @@ function loadConfig(options = {}) {
     clientKey,
     isProduction,
     port,
+    host,
     snapTransactionsUrl,
     coreApiBaseUrl,
     hasValidServerKey,
@@ -128,7 +135,10 @@ function loadConfig(options = {}) {
     zombieFaceDetectModel,
     zombieFaceImageModel,
     dataFilePath:
-      options.dataFilePath || path.join(backendRoot, 'data', 'transactions.json'),
+      options.dataFilePath ||
+      process.env.DATA_FILE_PATH ||
+      merged.DATA_FILE_PATH ||
+      path.join(backendRoot, 'data', 'transactions.json'),
   };
 }
 
