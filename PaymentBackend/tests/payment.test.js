@@ -402,3 +402,109 @@ test('Menangani status pending, capture (accept/challenge), expire, cancel, deny
     cleanup();
   }
 });
+
+test('Katalog dan pembelian Coin untuk Bandage, Food Can, dan Shield Anti-Zombie bekerja dengan benar', async () => {
+  const harness = createTestHarness();
+  const { handler, cleanup } = await harness.start();
+  try {
+    const productsRes = await requestJson(handler, 'GET', '/api/products');
+    assert.equal(productsRes.status, 200);
+    assert.equal(productsRes.data.ok, true);
+
+    const itemMap = new Map(productsRes.data.coinItems.map((item) => [item.id, item]));
+    assert.ok(itemMap.has('wood_durability'));
+    assert.ok(itemMap.has('wood_revive'));
+    assert.ok(itemMap.has('bandage_pack'));
+    assert.ok(itemMap.has('food_can_pack'));
+    assert.ok(itemMap.has('anti_zombie_shield'));
+
+    assert.equal(itemMap.get('bandage_pack').coinCost, 40);
+    assert.equal(itemMap.get('bandage_pack').itemAmount, 2);
+    assert.equal(itemMap.get('food_can_pack').coinCost, 40);
+    assert.equal(itemMap.get('food_can_pack').itemAmount, 2);
+    assert.equal(itemMap.get('anti_zombie_shield').coinCost, 75);
+    assert.equal(itemMap.get('anti_zombie_shield').durationSeconds, 20);
+
+    // Isi saldo 250 Coin (coin_medium)
+    const created = await requestJson(handler, 'POST', '/api/payments/create', {
+      playerId: 'player-supplies',
+      packageId: 'coin_medium',
+    });
+    const sig = computeSignature(
+      created.data.orderId,
+      '200',
+      '10000.00',
+      harness.config.serverKey
+    );
+    await requestJson(handler, 'POST', '/api/midtrans/notification', {
+      order_id: created.data.orderId,
+      status_code: '200',
+      gross_amount: '10000.00',
+      transaction_status: 'settlement',
+      signature_key: sig,
+    });
+    await requestJson(handler, 'POST', `/api/payments/${created.data.orderId}/claim`, {
+      playerId: 'player-supplies',
+    });
+
+    // 1. Beli Bandage (-40 Coin, sisa 210)
+    const buyBandage = await requestJson(handler, 'POST', '/api/coins/spend', {
+      playerId: 'player-supplies',
+      itemId: 'bandage_pack',
+      requestId: 'req-bandage-1',
+    });
+    assert.equal(buyBandage.status, 200);
+    assert.equal(buyBandage.data.rewardType, 'bandage_item');
+    assert.equal(buyBandage.data.itemAmount, 2);
+    assert.equal(buyBandage.data.coinsSpent, 40);
+    assert.equal(buyBandage.data.coinBalance, 210);
+    assert.equal(buyBandage.data.ledgerEntry.type, 'SPEND_BANDAGE');
+
+    // 2. Beli Food Can (-40 Coin, sisa 170)
+    const buyFood = await requestJson(handler, 'POST', '/api/coins/spend', {
+      playerId: 'player-supplies',
+      itemId: 'food_can_pack',
+      requestId: 'req-food-1',
+    });
+    assert.equal(buyFood.status, 200);
+    assert.equal(buyFood.data.rewardType, 'food_item');
+    assert.equal(buyFood.data.itemAmount, 2);
+    assert.equal(buyFood.data.coinsSpent, 40);
+    assert.equal(buyFood.data.coinBalance, 170);
+    assert.equal(buyFood.data.ledgerEntry.type, 'SPEND_FOOD');
+
+    // 3. Beli Shield Anti-Zombie (-75 Coin, sisa 95)
+    const buyShield = await requestJson(handler, 'POST', '/api/coins/spend', {
+      playerId: 'player-supplies',
+      itemId: 'anti_zombie_shield',
+      requestId: 'req-shield-1',
+    });
+    assert.equal(buyShield.status, 200);
+    assert.equal(buyShield.data.rewardType, 'anti_zombie_shield');
+    assert.equal(buyShield.data.durationSeconds, 20);
+    assert.equal(buyShield.data.coinsSpent, 75);
+    assert.equal(buyShield.data.coinBalance, 95);
+    assert.equal(buyShield.data.ledgerEntry.type, 'SPEND_SHIELD');
+
+    // 4. Sisa 95 Coin -> beli Shield kedua (75) berhasil, sisa 20 Coin
+    const buyShield2 = await requestJson(handler, 'POST', '/api/coins/spend', {
+      playerId: 'player-supplies',
+      itemId: 'anti_zombie_shield',
+      requestId: 'req-shield-2',
+    });
+    assert.equal(buyShield2.status, 200);
+    assert.equal(buyShield2.data.coinBalance, 20);
+
+    // 5. Sisa 20 Coin -> beli Bandage (40 Coin) ditolak 409 INSUFFICIENT_COINS
+    const failBandage = await requestJson(handler, 'POST', '/api/coins/spend', {
+      playerId: 'player-supplies',
+      itemId: 'bandage_pack',
+      requestId: 'req-bandage-fail',
+    });
+    assert.equal(failBandage.status, 409);
+    assert.equal(failBandage.data.code, 'INSUFFICIENT_COINS');
+    assert.equal(failBandage.data.coinBalance, 20);
+  } finally {
+    cleanup();
+  }
+});

@@ -766,7 +766,14 @@ public class ZombieAI : MonoBehaviour
 
             if (playerStats != null)
             {
-                playerStats.TakeDamage(attackDamage);
+                if (playerStats.TryBlockZombieAttack())
+                {
+                    Debug.Log("Serangan zombie ditahan oleh Shield Anti-Zombie!");
+                }
+                else
+                {
+                    playerStats.TakeDamage(attackDamage);
+                }
             }
 
             nextAttackTime = Time.time + attackCooldown;

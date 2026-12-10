@@ -1,4 +1,4 @@
 {
-  "productionBackendUrl": "https://itk-apocalypse-backend.onrender.com",
+  "productionBackendUrl": "https://itkapocalypse001-production.up.railway.app",
   "localBackendUrl": "http://127.0.0.1:3001"
 }

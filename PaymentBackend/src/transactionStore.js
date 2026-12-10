@@ -7,6 +7,9 @@ function resolveSpendLedgerType(itemId) {
   if (itemId === 'wood_durability' || itemId === 'wood_resource' || itemId === 'wood_pack') {
     return 'SPEND_WOOD';
   }
+  if (itemId === 'bandage_pack' || itemId === 'bandage_item') return 'SPEND_BANDAGE';
+  if (itemId === 'food_can_pack' || itemId === 'food_item') return 'SPEND_FOOD';
+  if (itemId === 'anti_zombie_shield') return 'SPEND_SHIELD';
   return 'SPEND';
 }
 
@@ -310,7 +313,21 @@ class TransactionStore {
     wallet.updatedAt = now;
 
     const woodAmount = Math.max(0, Math.round(Number(item.woodAmount || 0)));
-    const rewardSuffix = woodAmount > 0 ? ` (+${woodAmount} Wood)` : '';
+    const itemAmount = Math.max(0, Math.round(Number(item.itemAmount || 0)));
+    const durationSeconds = Math.max(0, Number(item.durationSeconds || 0));
+    const rewardType = item.rewardType || item.id;
+
+    let rewardSuffix = '';
+    if (woodAmount > 0) {
+      rewardSuffix = ` (+${woodAmount} Wood)`;
+    } else if (rewardType === 'bandage_item' && itemAmount > 0) {
+      rewardSuffix = ` (+${itemAmount} Bandage)`;
+    } else if (rewardType === 'food_item' && itemAmount > 0) {
+      rewardSuffix = ` (+${itemAmount} Food Can)`;
+    } else if (rewardType === 'anti_zombie_shield' && durationSeconds > 0) {
+      rewardSuffix = ` (${durationSeconds}s)`;
+    }
+
     const ledgerType = resolveSpendLedgerType(item.id);
     const ledgerEntry = {
       entryId: `LED-${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
@@ -331,6 +348,8 @@ class TransactionStore {
       itemId: item.id,
       coinsSpent: item.coinCost,
       woodAmount,
+      itemAmount,
+      durationSeconds,
       entryId: ledgerEntry.entryId,
       refunded: false,
       createdAt: now,
@@ -343,9 +362,11 @@ class TransactionStore {
       statusCode: 200,
       requestId: safeRequestId,
       itemId: item.id,
-      rewardType: item.rewardType || item.id,
+      rewardType,
       coinsSpent: item.coinCost,
       woodAmount,
+      itemAmount,
+      durationSeconds,
       coinBalance: wallet.coinBalance,
       ledgerEntry: { ...ledgerEntry },
     };

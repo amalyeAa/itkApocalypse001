@@ -278,9 +278,14 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorI
 
         const item = getCoinItem(body.itemId, catalogPath);
         if (!item) {
+          const validIds = listCoinItems(catalogPath)
+            .map((entry) => entry.id)
+            .join(', ');
           sendJson(res, 400, {
             ok: false,
-            error: 'Item penggunaan Coin tidak valid. Hanya wood_durability dan wood_revive yang tersedia.',
+            error: validIds
+              ? `Item penggunaan Coin tidak valid. Pilihan yang tersedia: ${validIds}.`
+              : 'Item penggunaan Coin tidak valid.',
           });
           return;
         }
@@ -448,20 +453,22 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorI
         }
 
         const body = await readJsonBody(req);
-        if (!verifySignature(body, config.serverKey)) {
-          sendJson(res, 403, {
-            ok: false,
-            error: 'Signature key Midtrans tidak valid.',
-          });
-          return;
-        }
-
         if (typeof body.order_id === 'string' && body.order_id.startsWith('payment_notif_test_')) {
+          console.log('[Midtrans Notification] Test ping received:', body.order_id);
           sendJson(res, 200, {
             ok: true,
             testNotification: true,
             orderId: body.order_id,
             message: 'Midtrans test notification received.',
+          });
+          return;
+        }
+
+        if (!verifySignature(body, config.serverKey)) {
+          console.warn('[Midtrans Notification] Invalid signature for order:', body.order_id);
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Signature key Midtrans tidak valid.',
           });
           return;
         }

@@ -1,4 +1,5 @@
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,11 +29,20 @@ public class SurvivalStats : MonoBehaviour
     private float health;
     private float hunger;
     private float stamina;
+    private float antiZombieShieldRemaining = 0f;
+    private float shieldBlockFlashTimer = 0f;
+
+    private GameObject shieldHudCanvasObj;
+    private GameObject shieldHudBadgeObj;
+    private Image shieldHudBackground;
+    private TMP_Text shieldHudText;
 
     public float CurrentHealth => health;
     public float CurrentHunger => hunger;
     public float CurrentStamina => stamina;
     public bool IsGameOver => isGameOver;
+    public bool IsAntiZombieShieldActive => !isGameOver && antiZombieShieldRemaining > 0f;
+    public float AntiZombieShieldRemaining => IsAntiZombieShieldActive ? antiZombieShieldRemaining : 0f;
 
     /// <summary>
     /// Dipanggil setiap kali HP player benar-benar berkurang akibat damage.
@@ -44,6 +54,11 @@ public class SurvivalStats : MonoBehaviour
     /// Dipanggil saat player di-revive sehingga efek visual damage bisa dibersihkan.
     /// </summary>
     public event System.Action OnPlayerRevived;
+
+    /// <summary>
+    /// Dipanggil saat durasi Shield Anti-Zombie berubah.
+    /// </summary>
+    public event System.Action<float> OnAntiZombieShieldChanged;
 
     private bool isGameOver = false;
     private bool isStaminaExhausted = false;
@@ -71,6 +86,7 @@ public class SurvivalStats : MonoBehaviour
         if (isGameOver) return;
 
         HandleHunger();
+        HandleAntiZombieShield();
         UpdateUI();
 
         if (hunger <= 0f)
@@ -173,6 +189,152 @@ public class SurvivalStats : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Mengaktifkan atau menambah durasi Shield Anti-Zombie sementara (maksimal 120 detik).
+    /// </summary>
+    public void ActivateAntiZombieShield(float durationSeconds)
+    {
+        if (isGameOver || durationSeconds <= 0f)
+            return;
+
+        antiZombieShieldRemaining = Mathf.Min(120f, Mathf.Max(0f, antiZombieShieldRemaining) + durationSeconds);
+        shieldBlockFlashTimer = 0f;
+        EnsureShieldHudBadge();
+        UpdateShieldHudBadge();
+        OnAntiZombieShieldChanged?.Invoke(antiZombieShieldRemaining);
+    }
+
+    /// <summary>
+    /// Memeriksa dan menahan serangan zombie jika Shield Anti-Zombie sedang aktif.
+    /// </summary>
+    public bool TryBlockZombieAttack()
+    {
+        if (!IsAntiZombieShieldActive)
+            return false;
+
+        shieldBlockFlashTimer = 0.28f;
+        UpdateShieldHudBadge();
+        return true;
+    }
+
+    private void HandleAntiZombieShield()
+    {
+        if (antiZombieShieldRemaining <= 0f)
+        {
+            if (shieldHudBadgeObj != null && shieldHudBadgeObj.activeSelf)
+            {
+                shieldHudBadgeObj.SetActive(false);
+            }
+            return;
+        }
+
+        antiZombieShieldRemaining = Mathf.Max(0f, antiZombieShieldRemaining - Time.deltaTime);
+        if (shieldBlockFlashTimer > 0f)
+        {
+            shieldBlockFlashTimer = Mathf.Max(0f, shieldBlockFlashTimer - Time.deltaTime);
+        }
+
+        UpdateShieldHudBadge();
+        OnAntiZombieShieldChanged?.Invoke(antiZombieShieldRemaining);
+    }
+
+    private void ResetAntiZombieShield()
+    {
+        antiZombieShieldRemaining = 0f;
+        shieldBlockFlashTimer = 0f;
+        UpdateShieldHudBadge();
+        OnAntiZombieShieldChanged?.Invoke(0f);
+    }
+
+    private void EnsureShieldHudBadge()
+    {
+        if (shieldHudBadgeObj != null)
+            return;
+
+        shieldHudCanvasObj = new GameObject("AntiZombieShieldHudCanvas", typeof(Canvas), typeof(CanvasScaler));
+        shieldHudCanvasObj.transform.SetParent(transform, false);
+
+        Canvas canvas = shieldHudCanvasObj.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 60;
+
+        CanvasScaler scaler = shieldHudCanvasObj.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        shieldHudBadgeObj = new GameObject("ShieldAntiZombieBadge", typeof(RectTransform), typeof(Image));
+        shieldHudBadgeObj.transform.SetParent(shieldHudCanvasObj.transform, false);
+
+        RectTransform badgeRt = shieldHudBadgeObj.GetComponent<RectTransform>();
+        badgeRt.anchorMin = new Vector2(0.5f, 1f);
+        badgeRt.anchorMax = new Vector2(0.5f, 1f);
+        badgeRt.pivot = new Vector2(0.5f, 1f);
+        badgeRt.anchoredPosition = new Vector2(0f, -104f);
+        badgeRt.sizeDelta = new Vector2(340f, 38f);
+
+        shieldHudBackground = shieldHudBadgeObj.GetComponent<Image>();
+        shieldHudBackground.color = new Color(0.08f, 0.34f, 0.52f, 0.90f);
+        shieldHudBackground.raycastTarget = false;
+
+        GameObject textObj = new GameObject("ShieldTimerText", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textObj.transform.SetParent(shieldHudBadgeObj.transform, false);
+
+        RectTransform textRt = textObj.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(10f, 2f);
+        textRt.offsetMax = new Vector2(-10f, -2f);
+
+        TextMeshProUGUI tmp = textObj.GetComponent<TextMeshProUGUI>();
+        if (tmp.font == null)
+        {
+            TMP_Text existingTmp = FindAnyObjectByType<TMP_Text>();
+            if (existingTmp != null && existingTmp.font != null)
+            {
+                tmp.font = existingTmp.font;
+            }
+        }
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.fontSize = 18f;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.color = new Color(0.84f, 0.97f, 1f, 1f);
+        tmp.raycastTarget = false;
+        shieldHudText = tmp;
+
+        shieldHudBadgeObj.SetActive(false);
+    }
+
+    private void UpdateShieldHudBadge()
+    {
+        if (shieldHudBadgeObj == null)
+            return;
+
+        bool active = IsAntiZombieShieldActive;
+        if (shieldHudBadgeObj.activeSelf != active)
+        {
+            shieldHudBadgeObj.SetActive(active);
+        }
+
+        if (!active)
+            return;
+
+        int secondsLeft = Mathf.CeilToInt(antiZombieShieldRemaining);
+        if (shieldHudText != null)
+        {
+            shieldHudText.text = shieldBlockFlashTimer > 0f
+                ? $"SHIELD ANTI-ZOMBIE: {secondsLeft}s (TERLINDUNGI)"
+                : $"SHIELD ANTI-ZOMBIE: {secondsLeft}s";
+        }
+
+        if (shieldHudBackground != null)
+        {
+            shieldHudBackground.color = shieldBlockFlashTimer > 0f
+                ? new Color(0.16f, 0.58f, 0.80f, 0.96f)
+                : new Color(0.08f, 0.34f, 0.52f, 0.90f);
+        }
+    }
+
     public void Revive(float healthRatio = 0.6f, float hungerRatio = 0.6f)
     {
         isGameOver = false;
@@ -180,6 +342,7 @@ public class SurvivalStats : MonoBehaviour
         health = Mathf.Clamp(maxHealth * Mathf.Clamp01(healthRatio), 1f, maxHealth);
         hunger = Mathf.Clamp(maxHunger * Mathf.Clamp01(hungerRatio), 1f, maxHunger);
         stamina = maxStamina;
+        ResetAntiZombieShield();
 
         if (gameOverManager != null)
         {
@@ -195,6 +358,7 @@ public class SurvivalStats : MonoBehaviour
         if (isGameOver) return;
 
         isGameOver = true;
+        ResetAntiZombieShield();
 
         if (gameOverManager != null)
         {

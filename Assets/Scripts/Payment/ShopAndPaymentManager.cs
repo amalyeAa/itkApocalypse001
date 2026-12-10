@@ -8,6 +8,10 @@ using UnityEngine.UI;
 
 public class ShopAndPaymentManager : MonoBehaviour
 {
+    public const string BandagePackOptionId = "bandage_pack";
+    public const string FoodCanPackOptionId = "food_can_pack";
+    public const string AntiZombieShieldOptionId = "anti_zombie_shield";
+
     [Header("Gameplay References")]
     public InventoryManager inventoryManager;
     public SurvivalStats survivalStats;
@@ -86,6 +90,11 @@ public class ShopAndPaymentManager : MonoBehaviour
     private readonly List<CoinPackageDto> coinPackages = new List<CoinPackageDto>();
     private readonly List<CoinItemDto> coinItems = new List<CoinItemDto>();
 
+    private TMP_Text coinBandageLabel;
+    private TMP_Text coinFoodCanLabel;
+    private TMP_Text coinShieldLabel;
+    private bool extraCoinButtonsCreated = false;
+
     public PaymentProcessor Processor => processor;
     public bool IsShopOpen => isOverlayOpen;
     public bool IsSpendInFlight => isSpendInFlight;
@@ -135,6 +144,7 @@ public class ShopAndPaymentManager : MonoBehaviour
 
         HideAllPanels();
         HideLegacyWoodRepairButton();
+        EnsureExtraCoinShopButtons();
         RefreshCatalogLabels();
         RefreshUI();
         SyncCatalogAndBalanceFromBackend();
@@ -300,12 +310,13 @@ public class ShopAndPaymentManager : MonoBehaviour
             checkoutPriceText.text = $"Harga: {item.coinCost} Coin   |   Saldo Anda: {currentCoinBalance} Coin";
 
         bool isReviveBlocked = item.id == PaymentProcessor.ReviveOptionId && !IsCurrentlyGameOver();
+        bool isShieldBlocked = item.id == AntiZombieShieldOptionId && IsCurrentlyGameOver();
         bool hasEnoughCoins = currentCoinBalance >= item.coinCost;
 
         SetButtonLabel(confirmCoinBuyButtonLabel, $"Beli ({item.coinCost} Coin)");
 
         if (confirmCoinBuyButton != null)
-            confirmCoinBuyButton.interactable = !isReviveBlocked && hasEnoughCoins;
+            confirmCoinBuyButton.interactable = !isReviveBlocked && !isShieldBlocked && hasEnoughCoins;
 
         if (goToTopUpFromPurchaseButton != null)
             goToTopUpFromPurchaseButton.gameObject.SetActive(!hasEnoughCoins);
@@ -313,6 +324,10 @@ public class ShopAndPaymentManager : MonoBehaviour
         if (isReviveBlocked)
         {
             SetCheckoutStatus("Revive hanya dapat dibeli saat karakter mati (Game Over).");
+        }
+        else if (isShieldBlocked)
+        {
+            SetCheckoutStatus("Shield Anti-Zombie hanya dapat dibeli saat karakter masih hidup.");
         }
         else if (!hasEnoughCoins)
         {
@@ -348,6 +363,12 @@ public class ShopAndPaymentManager : MonoBehaviour
         if (selectedCoinItem.id == PaymentProcessor.ReviveOptionId && !IsCurrentlyGameOver())
         {
             SetCheckoutStatus("Revive hanya dapat dibeli saat karakter mati (Game Over).");
+            return;
+        }
+
+        if (selectedCoinItem.id == AntiZombieShieldOptionId && IsCurrentlyGameOver())
+        {
+            SetCheckoutStatus("Shield Anti-Zombie hanya dapat dibeli saat karakter masih hidup.");
             return;
         }
 
@@ -691,6 +712,51 @@ public class ShopAndPaymentManager : MonoBehaviour
                 return;
             }
 
+            if (itemId == BandagePackOptionId || res.rewardType == "bandage_item")
+            {
+                if (inventoryManager == null)
+                {
+                    RollbackFailedSpend(client, requestId, "InventoryManager tidak ditemukan", onDone);
+                    return;
+                }
+
+                int bandageToAdd = res.itemAmount > 0 ? res.itemAmount : 2;
+                inventoryManager.AddItem(PickupItem.ItemType.Bandage, bandageToAdd);
+                RefreshUI();
+                onDone?.Invoke(true, $"Berhasil membeli +{bandageToAdd} Bandage menggunakan {res.coinsSpent} Coin! Sisa Coin: {res.coinBalance}.");
+                return;
+            }
+
+            if (itemId == FoodCanPackOptionId || res.rewardType == "food_item")
+            {
+                if (inventoryManager == null)
+                {
+                    RollbackFailedSpend(client, requestId, "InventoryManager tidak ditemukan", onDone);
+                    return;
+                }
+
+                int foodToAdd = res.itemAmount > 0 ? res.itemAmount : 2;
+                inventoryManager.AddItem(PickupItem.ItemType.Food, foodToAdd);
+                RefreshUI();
+                onDone?.Invoke(true, $"Berhasil membeli +{foodToAdd} Food Can menggunakan {res.coinsSpent} Coin! Sisa Coin: {res.coinBalance}.");
+                return;
+            }
+
+            if (itemId == AntiZombieShieldOptionId || res.rewardType == "anti_zombie_shield")
+            {
+                if (survivalStats == null || IsCurrentlyGameOver())
+                {
+                    RollbackFailedSpend(client, requestId, "Karakter tidak aktif untuk Shield Anti-Zombie", onDone);
+                    return;
+                }
+
+                float shieldDuration = res.durationSeconds > 0f ? res.durationSeconds : 20f;
+                survivalStats.ActivateAntiZombieShield(shieldDuration);
+                RefreshUI();
+                onDone?.Invoke(true, $"Shield Anti-Zombie aktif selama {Mathf.RoundToInt(shieldDuration)} detik (-{res.coinsSpent} Coin)! Sisa Coin: {res.coinBalance}.");
+                return;
+            }
+
             if (itemId == PaymentProcessor.ReviveOptionId)
             {
                 if (survivalStats == null || !IsCurrentlyGameOver())
@@ -1007,7 +1073,7 @@ public class ShopAndPaymentManager : MonoBehaviour
             }
 
             sb.AppendLine();
-            sb.AppendLine("<b>Mutasi Coin (Top Up / Revive / Beli Wood):</b>");
+            sb.AppendLine("<b>Mutasi Coin (Top Up & Pembelian In-Game):</b>");
             if (res.ledger == null || res.ledger.Length == 0)
             {
                 sb.AppendLine("- Belum ada mutasi Coin.");
@@ -1033,6 +1099,9 @@ public class ShopAndPaymentManager : MonoBehaviour
         if (type == "TOPUP") return "TOP UP";
         if (type == "SPEND_REVIVE") return "REVIVE";
         if (type == "SPEND_WOOD") return "BELI WOOD";
+        if (type == "SPEND_BANDAGE") return "BELI BANDAGE";
+        if (type == "SPEND_FOOD") return "BELI FOOD CAN";
+        if (type == "SPEND_SHIELD") return "SHIELD ANTI-ZOMBIE";
         if (type == "SPEND_DURABILITY") return "DURABILITY";
         if (type == "REFUND") return "REFUND";
         return type;
@@ -1045,6 +1114,9 @@ public class ShopAndPaymentManager : MonoBehaviour
         CoinPackageDto large = FindCoinPackage("coin_large");
         CoinItemDto woodItem = FindCoinItem(PaymentProcessor.DurabilityOptionId);
         CoinItemDto rev = FindCoinItem(PaymentProcessor.ReviveOptionId);
+        CoinItemDto bandage = FindCoinItem(BandagePackOptionId);
+        CoinItemDto food = FindCoinItem(FoodCanPackOptionId);
+        CoinItemDto shield = FindCoinItem(AntiZombieShieldOptionId);
 
         if (smallPackageLabel != null && small != null)
             smallPackageLabel.text = $"{small.name}\n+{small.coinAmount} Coin\nRp {small.priceIdr:N0}";
@@ -1061,6 +1133,22 @@ public class ShopAndPaymentManager : MonoBehaviour
         }
         if (coinReviveLabel != null && rev != null)
             coinReviveLabel.text = $"{rev.name}\n{rev.coinCost} Coin";
+
+        if (coinBandageLabel != null && bandage != null)
+        {
+            int amt = bandage.itemAmount > 0 ? bandage.itemAmount : 2;
+            coinBandageLabel.text = $"{bandage.name} (+{amt})\n{bandage.coinCost} Coin";
+        }
+        if (coinFoodCanLabel != null && food != null)
+        {
+            int amt = food.itemAmount > 0 ? food.itemAmount : 2;
+            coinFoodCanLabel.text = $"{food.name} (+{amt})\n{food.coinCost} Coin";
+        }
+        if (coinShieldLabel != null && shield != null)
+        {
+            int secs = shield.durationSeconds > 0f ? Mathf.RoundToInt(shield.durationSeconds) : 20;
+            coinShieldLabel.text = $"{shield.name} ({secs}s)\n{shield.coinCost} Coin";
+        }
     }
 
     private void SeedDefaultCatalogFallback()
@@ -1073,6 +1161,9 @@ public class ShopAndPaymentManager : MonoBehaviour
         coinItems.Clear();
         coinItems.Add(new CoinItemDto { id = PaymentProcessor.DurabilityOptionId, name = "Beli Wood", description = "Menambahkan +3 Wood langsung ke inventory Anda sebagai resource bertahan hidup.", coinCost = 50, woodAmount = 3, rewardType = "wood_resource" });
         coinItems.Add(new CoinItemDto { id = PaymentProcessor.ReviveOptionId, name = "Revive Karakter", description = "Menghidupkan kembali karakter saat Game Over (Health 60% & Hunger 60%).", coinCost = 100, rewardType = PaymentProcessor.ReviveOptionId });
+        coinItems.Add(new CoinItemDto { id = BandagePackOptionId, name = "Beli Bandage", description = "Menambahkan +2 Bandage langsung ke inventory untuk memulihkan Health.", coinCost = 40, itemAmount = 2, rewardType = "bandage_item" });
+        coinItems.Add(new CoinItemDto { id = FoodCanPackOptionId, name = "Beli Food Can", description = "Menambahkan +2 Food Can langsung ke inventory untuk memulihkan Hunger.", coinCost = 40, itemAmount = 2, rewardType = "food_item" });
+        coinItems.Add(new CoinItemDto { id = AntiZombieShieldOptionId, name = "Shield Anti-Zombie", description = "Melindungi karakter dari serangan zombie selama 20 detik (kebal damage zombie sementara).", coinCost = 75, itemAmount = 1, durationSeconds = 20f, rewardType = "anti_zombie_shield" });
     }
 
     private CoinPackageDto FindCoinPackage(string packageId)
@@ -1235,6 +1326,162 @@ public class ShopAndPaymentManager : MonoBehaviour
         rt.anchorMin = new Vector2(anchorX, anchorY);
         rt.anchorMax = new Vector2(anchorX, anchorY);
         rt.anchoredPosition = Vector2.zero;
+    }
+
+    private void EnsureExtraCoinShopButtons()
+    {
+        if (extraCoinButtonsCreated || shopPanel == null || coinDurabilityLabel == null)
+            return;
+
+        Button templateBtn = coinDurabilityLabel.GetComponentInParent<Button>(true);
+        if (templateBtn == null || templateBtn.transform.parent == null)
+            return;
+
+        Transform cardTransform = templateBtn.transform.parent;
+        RectTransform cardRt = cardTransform as RectTransform;
+        if (cardRt != null && cardRt.sizeDelta.y < 610f)
+        {
+            cardRt.sizeDelta = new Vector2(cardRt.sizeDelta.x, 610f);
+        }
+
+        SetSiblingAnchorY(creditsText != null ? creditsText.rectTransform : null, 0.86f);
+        SetSiblingAnchorY(statusBannerText != null ? statusBannerText.rectTransform : null, 0.22f);
+
+        CenterButtonAnchorAndSize(coinDurabilityLabel, 0.33f, 0.69f, 240f, 104f);
+        CenterButtonAnchorAndSize(coinReviveLabel, 0.67f, 0.69f, 240f, 104f);
+
+        for (int i = 0; i < cardTransform.childCount; i++)
+        {
+            RectTransform childRt = cardTransform.GetChild(i) as RectTransform;
+            if (childRt == null)
+                continue;
+
+            string childName = childRt.gameObject.name;
+            if (childName == "OpenTopUpFromShopButton" ||
+                childName == "HistoryButton" ||
+                childName == "CloseShopButton")
+            {
+                SetSiblingAnchorY(childRt, 0.09f);
+            }
+        }
+
+        coinBandageLabel = CreateExtraCoinShopButton(
+            templateBtn,
+            cardTransform,
+            "Btn_coin_bandage",
+            BandagePackOptionId,
+            "B",
+            new Vector2(0.19f, 0.45f),
+            new Color(0.16f, 0.42f, 0.30f, 1f)
+        );
+        coinFoodCanLabel = CreateExtraCoinShopButton(
+            templateBtn,
+            cardTransform,
+            "Btn_coin_food_can",
+            FoodCanPackOptionId,
+            "F",
+            new Vector2(0.50f, 0.45f),
+            new Color(0.54f, 0.36f, 0.14f, 1f)
+        );
+        coinShieldLabel = CreateExtraCoinShopButton(
+            templateBtn,
+            cardTransform,
+            "Btn_coin_anti_zombie_shield",
+            AntiZombieShieldOptionId,
+            "S",
+            new Vector2(0.81f, 0.45f),
+            new Color(0.14f, 0.38f, 0.56f, 1f)
+        );
+
+        extraCoinButtonsCreated = true;
+    }
+
+    private TMP_Text CreateExtraCoinShopButton(
+        Button templateBtn,
+        Transform parent,
+        string objectName,
+        string itemId,
+        string badgeLetter,
+        Vector2 anchorPos,
+        Color tintColor)
+    {
+        GameObject obj = Instantiate(templateBtn.gameObject, parent, false);
+        obj.name = objectName;
+        obj.SetActive(true);
+
+        RectTransform rt = obj.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = anchorPos;
+            rt.anchorMax = anchorPos;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(218f, 104f);
+        }
+
+        Image bg = obj.GetComponent<Image>();
+        if (bg != null)
+        {
+            bg.color = tintColor;
+        }
+
+        Transform badgeTransform = obj.transform.Find("IconBadge_W");
+        if (badgeTransform != null)
+        {
+            badgeTransform.gameObject.name = $"IconBadge_{badgeLetter}";
+            TMP_Text badgeTmp = badgeTransform.GetComponentInChildren<TMP_Text>(true);
+            if (badgeTmp != null)
+            {
+                badgeTmp.text = badgeLetter;
+            }
+        }
+
+        Button btn = obj.GetComponent<Button>();
+        if (btn != null)
+        {
+            // Mengganti instance onClick agar persistent listener tombol template (Beli Wood) tidak ikut terpanggil.
+            btn.onClick = new Button.ButtonClickedEvent();
+            string capturedId = itemId;
+            btn.onClick.AddListener(() => SelectCoinItemForPurchase(capturedId));
+        }
+
+        Transform labelTransform = obj.transform.Find("Label");
+        if (labelTransform != null)
+        {
+            TMP_Text namedLabel = labelTransform.GetComponent<TMP_Text>();
+            if (namedLabel != null)
+                return namedLabel;
+        }
+
+        return obj.GetComponentInChildren<TMP_Text>(true);
+    }
+
+    private static void CenterButtonAnchorAndSize(TMP_Text buttonLabel, float anchorX, float anchorY, float width, float height)
+    {
+        if (buttonLabel == null)
+            return;
+
+        Button parentBtn = buttonLabel.GetComponentInParent<Button>(true);
+        if (parentBtn == null)
+            return;
+
+        RectTransform rt = parentBtn.GetComponent<RectTransform>();
+        if (rt == null)
+            return;
+
+        rt.anchorMin = new Vector2(anchorX, anchorY);
+        rt.anchorMax = new Vector2(anchorX, anchorY);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(width, height);
+    }
+
+    private static void SetSiblingAnchorY(RectTransform rt, float anchorY)
+    {
+        if (rt == null)
+            return;
+
+        rt.anchorMin = new Vector2(rt.anchorMin.x, anchorY);
+        rt.anchorMax = new Vector2(rt.anchorMax.x, anchorY);
+        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, 0f);
     }
 
     private bool IsCurrentlyGameOver()

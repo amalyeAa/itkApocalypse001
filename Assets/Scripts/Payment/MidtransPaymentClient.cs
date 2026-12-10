@@ -26,6 +26,8 @@ namespace ITKApocalypse.Payment
         public string description;
         public int coinCost;
         public int woodAmount;
+        public int itemAmount;
+        public float durationSeconds;
         public string rewardType;
     }
 
@@ -169,6 +171,8 @@ namespace ITKApocalypse.Payment
         public string rewardType;
         public int coinsSpent;
         public int woodAmount;
+        public int itemAmount;
+        public float durationSeconds;
         public int requiredCoins;
         public int coinBalance;
         public CoinLedgerEntryDto ledgerEntry;

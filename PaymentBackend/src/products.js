@@ -43,6 +43,39 @@ const DEFAULT_COIN_ITEMS = [
     coinCost: 100,
     rewardType: 'wood_revive',
   },
+  {
+    id: 'bandage_pack',
+    name: 'Beli Bandage',
+    description:
+      'Menambahkan +2 Bandage langsung ke inventory untuk memulihkan Health.',
+    coinCost: 40,
+    woodAmount: 0,
+    itemAmount: 2,
+    durationSeconds: 0,
+    rewardType: 'bandage_item',
+  },
+  {
+    id: 'food_can_pack',
+    name: 'Beli Food Can',
+    description:
+      'Menambahkan +2 Food Can langsung ke inventory untuk memulihkan Hunger.',
+    coinCost: 40,
+    woodAmount: 0,
+    itemAmount: 2,
+    durationSeconds: 0,
+    rewardType: 'food_item',
+  },
+  {
+    id: 'anti_zombie_shield',
+    name: 'Shield Anti-Zombie',
+    description:
+      'Melindungi karakter dari serangan zombie selama 20 detik (kebal damage zombie sementara).',
+    coinCost: 75,
+    woodAmount: 0,
+    itemAmount: 1,
+    durationSeconds: 20,
+    rewardType: 'anti_zombie_shield',
+  },
 ];
 
 function loadCatalog(configPath) {
@@ -83,6 +116,8 @@ function loadCatalog(configPath) {
       description: String(i.description || ''),
       coinCost: Math.round(Number(i.coinCost)),
       woodAmount: Math.max(0, Math.round(Number(i.woodAmount || 0))),
+      itemAmount: Math.max(0, Math.round(Number(i.itemAmount || 0))),
+      durationSeconds: Math.max(0, Number(i.durationSeconds || 0)),
       rewardType: String(i.rewardType || i.id),
     }));
 
