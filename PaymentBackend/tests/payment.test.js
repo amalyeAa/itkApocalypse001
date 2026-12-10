@@ -385,6 +385,19 @@ test('Menangani status pending, capture (accept/challenge), expire, cancel, deny
       signature_key: '0'.repeat(128),
     });
     assert.equal(badSig.status, 403);
+
+    // Midtrans Dashboard "Test notification URL" (order_id payment_notif_test_*) -> 200 OK jika signature valid
+    const testOrderId = 'payment_notif_test_12345';
+    const testSig = computeSignature(testOrderId, '200', '10000.00', harness.config.serverKey);
+    const testNotif = await requestJson(handler, 'POST', '/api/midtrans/notification', {
+      order_id: testOrderId,
+      status_code: '200',
+      gross_amount: '10000.00',
+      transaction_status: 'settlement',
+      signature_key: testSig,
+    });
+    assert.equal(testNotif.status, 200);
+    assert.equal(testNotif.data.testNotification, true);
   } finally {
     cleanup();
   }

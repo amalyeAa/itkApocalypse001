@@ -456,6 +456,16 @@ function createRequestHandler({ config, store, fetchImpl, catalogPath, detectorI
           return;
         }
 
+        if (typeof body.order_id === 'string' && body.order_id.startsWith('payment_notif_test_')) {
+          sendJson(res, 200, {
+            ok: true,
+            testNotification: true,
+            orderId: body.order_id,
+            message: 'Midtrans test notification received.',
+          });
+          return;
+        }
+
         const existing = store.get(body.order_id);
         if (!existing) {
           sendJson(res, 404, {
